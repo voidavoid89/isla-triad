@@ -597,16 +597,18 @@ function rollLevel(random=Math.random){let r=random();for(const item of rareRate
 function generateAI(random=Math.random){let out=[];for(let i=0;i<5;i++){let l=rollLevel(random),pool=cards.filter(c=>c.id!==HERO_ID&&c.level===l&&(l!==10||!out.includes(c.id)));out.push(pool[Math.floor(random()*pool.length)].id)}return out}
 // All 110 cards include bundled offline FF8-style anime portraits.
 const photos=new Map(cards.filter(c=>c.photo).map(c=>[c.id,c.photo]));
-// === Real Google Identity Services Login & On-the-Spot President-Style AI Portrait Engine ===
-// Optional defaults if you want to hardcode before publishing to Google Sites:
+// === Real Google Identity Services Login & On-the-Spot Gemini Level-10 Portrait Engine ===
 const GOOGLE_CLIENT_ID_DEFAULT='369047758761-dod1fafhra62r53b5aohfh9qhql5hgec.apps.googleusercontent.com';
+const GEMINI_API_KEY_DEFAULT='';
 const AI_PORTRAIT_ENDPOINT_DEFAULT='';
+const GEMINI_IMAGE_MODEL='gemini-2.5-flash-image';
 const googleLogoSvg='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>';
 function getGoogleClientId(){try{return localStorage.getItem('isla-triad-google-client-id')||GOOGLE_CLIENT_ID_DEFAULT}catch{return GOOGLE_CLIENT_ID_DEFAULT}}
+function getGeminiApiKey(){try{return localStorage.getItem('isla-triad-gemini-api-key')||GEMINI_API_KEY_DEFAULT}catch{return GEMINI_API_KEY_DEFAULT}}
 function getAiPortraitEndpoint(){try{return localStorage.getItem('isla-triad-ai-portrait-url')||AI_PORTRAIT_ENDPOINT_DEFAULT}catch{return AI_PORTRAIT_ENDPOINT_DEFAULT}}
 function upgradeGooglePicSize(url){
   if(!url||typeof url!=='string')return '';
-  return url.includes('googleusercontent.com')?url.replace(/=s\d+(-c)?$/,'=s400-c'):url;
+  return url.includes('googleusercontent.com')?url.replace(/=s\d+(-c)?$/,'=s512-c'):url;
 }
 function heroNeedXp(lv){return lv>=10?0:lv*100}
 function syncHeroCard(){
@@ -625,114 +627,88 @@ function syncHeroCard(){
   hc.level=lv;
   hc.r=HERO_RANKS[lv-1].slice();
   if(!practiceProfile)profile.stock[HERO_ID]=1;
-  if(acc.portraitUrl)photos.set(HERO_ID,{url:acc.portraitUrl,credit:'Google Portrait · President Style'});
+  if(acc.portraitUrl)photos.set(HERO_ID,{url:acc.portraitUrl,credit:'Gemini Level-10 Style Portrait'});
   syncGoogleBtn();
 }
-function applyAnimeCelPass(ctx,x,y,w,h){
+function applyAnimeCelPass(ctx,w,h){
   try{
-    const idata=ctx.getImageData(x,y,w,h),d=idata.data;
+    const idata=ctx.getImageData(0,0,w,h),d=idata.data;
     for(let i=0;i<d.length;i+=4){
       if(d[i+3]<12)continue;
-      // Soft anime cel-shading quantization + warm golden President-card tone
-      d[i]=Math.min(255,Math.round(d[i]/28)*28+10);
-      d[i+1]=Math.min(255,Math.round(d[i+1]/28)*28+4);
-      d[i+2]=Math.max(0,Math.round(d[i+2]/30)*30-6);
+      d[i]=Math.min(255,Math.round(d[i]/26)*26+8);
+      d[i+1]=Math.min(255,Math.round(d[i+1]/26)*26+4);
+      d[i+2]=Math.max(0,Math.round(d[i+2]/28)*28-4);
     }
-    ctx.putImageData(idata,x,y);
+    ctx.putImageData(idata,0,0);
   }catch{}
 }
-function composeAguinaldoPortrait(photoUrl,level=1){
+async function imageUrlToInlineData(photoUrl){
+  if(!photoUrl)return null;
+  if(photoUrl.startsWith('data:')){
+    const m=photoUrl.match(/^data:([^;]+);base64,(.+)$/);
+    return m?{mimeType:m[1],data:m[2]}:null;
+  }
+  const src=upgradeGooglePicSize(photoUrl);
+  try{
+    if(typeof fetch==='function'){
+      const r=await fetch(src,{mode:'cors'});
+      if(r.ok){
+        const blob=await r.blob();
+        const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result||''));fr.onerror=rej;fr.readAsDataURL(blob)});
+        const m=dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+        if(m)return{mimeType:m[1],data:m[2]};
+      }
+    }
+  }catch{}
+  return null;
+}
+function stylizeLocalLevel10Portrait(photoUrl,level=1){
   return new Promise(resolve=>{
     const cv=document.createElement('canvas');
     cv.width=320;cv.height=400;
     const ctx=cv.getContext('2d');
-    const paintBase=(img)=>{
-      const bg=ctx.createRadialGradient(160,130,22,160,200,235);
-      bg.addColorStop(0,'#755a38');bg.addColorStop(0.55,'#2e2730');bg.addColorStop(1,'#101722');
+    const paint=(img)=>{
+      const bg=ctx.createRadialGradient(160,140,25,160,200,245);
+      bg.addColorStop(0,'#6e5434');bg.addColorStop(0.55,'#2a2430');bg.addColorStop(1,'#101722');
       ctx.fillStyle=bg;ctx.fillRect(0,0,320,400);
-      ctx.save();ctx.translate(160,150);
-      ctx.fillStyle='rgba(245,204,110,'+(0.06+level*0.015)+')';
-      for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-18,-220);ctx.lineTo(18,-220);ctx.closePath();ctx.fill()}
-      ctx.restore();
       if(img){
-        ctx.save();
-        ctx.beginPath();ctx.ellipse(160,146,78,94,0,0,Math.PI*2);ctx.clip();
-        const sw=img.naturalWidth||img.width||160,sh=img.naturalHeight||img.height||160;
-        const scale=Math.max(172/sw,204/sh);
+        const sw=img.naturalWidth||img.width||320,sh=img.naturalHeight||img.height||400;
+        const scale=Math.max(320/sw,400/sh);
         const dw=sw*scale,dh=sh*scale;
-        ctx.filter='contrast(1.16) saturate(1.12) sepia(0.12)';
-        ctx.drawImage(img,160-dw/2,142-dh/2,dw,dh);
+        ctx.filter='contrast(1.16) saturate(1.14) sepia(0.1)';
+        ctx.drawImage(img,(320-dw)/2,(400-dh)/2,dw,dh);
         ctx.filter='none';
-        ctx.restore();
-        applyAnimeCelPass(ctx,80,50,160,192);
-        ctx.save();
-        ctx.beginPath();ctx.ellipse(160,146,78,94,0,0,Math.PI*2);ctx.clip();
-        const vig=ctx.createRadialGradient(160,140,46,160,146,94);
-        vig.addColorStop(0,'rgba(255,232,186,0)');
-        vig.addColorStop(0.72,'rgba(32,26,30,0.22)');
-        vig.addColorStop(1,'rgba(16,23,34,0.92)');
-        ctx.fillStyle=vig;ctx.fillRect(70,40,180,210);
-        ctx.restore();
-        ctx.strokeStyle='rgba(245,214,138,.52)';ctx.lineWidth=2.2;
-        ctx.beginPath();ctx.ellipse(160,146,78,94,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
-      }else{
-        const skin=ctx.createLinearGradient(125,110,195,220);
-        skin.addColorStop(0,'#ffe0c2');skin.addColorStop(1,'#d9a177');
-        ctx.fillStyle=skin;ctx.fillRect(142,198,36,30);
-        ctx.beginPath();ctx.ellipse(160,150,46,58,0,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#633c24';ctx.lineWidth=2.5;ctx.stroke();
-        ctx.fillStyle='#1d1c22';
-        ctx.beginPath();ctx.moveTo(114,144);ctx.quadraticCurveTo(108,84,158,74);ctx.quadraticCurveTo(212,78,206,144);ctx.quadraticCurveTo(192,110,160,108);ctx.quadraticCurveTo(128,110,114,144);ctx.closePath();ctx.fill();
-        ctx.fillStyle='#1e1b22';
-        ctx.beginPath();ctx.ellipse(144,148,5.5,4,0,0,Math.PI*2);ctx.fill();
-        ctx.beginPath();ctx.ellipse(179,148,5.5,4,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(146,146.5,1.6,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(181,146.5,1.6,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#2a2220';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(134,137);ctx.lineTo(153,138);ctx.moveTo(169,138);ctx.lineTo(188,137);ctx.stroke();
-        ctx.strokeStyle='#995e3f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(150,178);ctx.quadraticCurveTo(161,183,173,178);ctx.stroke();
+        applyAnimeCelPass(ctx,320,400);
+        // Warm Level-10 golden rim vignette
+        const vig=ctx.createRadialGradient(160,165,70,160,200,235);
+        vig.addColorStop(0,'rgba(255,232,182,0)');
+        vig.addColorStop(0.75,'rgba(24,18,22,0.22)');
+        vig.addColorStop(1,'rgba(12,16,24,0.78)');
+        ctx.fillStyle=vig;ctx.fillRect(0,0,320,400);
       }
-      // Emilio Aguinaldo President Level 10 pose: crisp rayadillo uniform, gold epaulettes, navy standing collar, crimson sash
-      const coat=ctx.createLinearGradient(56,230,264,400);
-      coat.addColorStop(0,'#f2f5f9');coat.addColorStop(0.55,'#cad4e0');coat.addColorStop(1,'#7d8ca0');
-      ctx.fillStyle=coat;
-      ctx.beginPath();ctx.moveTo(36,400);ctx.quadraticCurveTo(48,266,120,236);ctx.lineTo(200,236);ctx.quadraticCurveTo(272,266,284,400);ctx.closePath();ctx.fill();
-      ctx.strokeStyle='#273242';ctx.lineWidth=3;ctx.stroke();
-      ctx.fillStyle='#e8bc60';ctx.strokeStyle='#5c3c0e';ctx.lineWidth=2;
-      ctx.beginPath();ctx.ellipse(90,256,29,11,-0.32,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.beginPath();ctx.ellipse(230,256,29,11,0.32,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.fillStyle='#1d355b';
-      ctx.beginPath();ctx.moveTo(124,220);ctx.lineTo(196,220);ctx.lineTo(190,262);ctx.lineTo(130,262);ctx.closePath();ctx.fill();
-      ctx.strokeStyle='#f2c45a';ctx.lineWidth=2.5;ctx.stroke();
-      ctx.fillStyle='#c93838';
-      ctx.beginPath();ctx.moveTo(96,262);ctx.lineTo(123,254);ctx.lineTo(228,400);ctx.lineTo(195,400);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#f2c45a';
-      for(const y of [286,322,358]){ctx.beginPath();ctx.arc(160,y,4.5,0,Math.PI*2);ctx.fill()}
       if(level>=5){
-        ctx.fillStyle='rgba(255,232,155,.82)';
-        for(let i=0;i<level;i++){ctx.beginPath();ctx.arc(34+(i*53)%252,28+(i*71)%178,2.2,0,Math.PI*2);ctx.fill()}
+        ctx.fillStyle='rgba(255,232,155,.8)';
+        for(let i=0;i<level;i++){ctx.beginPath();ctx.arc(28+(i*57)%264,28+(i*73)%220,2.2,0,Math.PI*2);ctx.fill()}
       }
       try{resolve(cv.toDataURL('image/webp',0.86))}catch{try{resolve(cv.toDataURL('image/png'))}catch{resolve('')}}
     };
-    if(!photoUrl){paintBase(null);return}
+    if(!photoUrl){paint(null);return}
     const im=new Image();
     im.crossOrigin='anonymous';
-    im.onload=()=>paintBase(im);
-    im.onerror=()=>paintBase(null);
+    im.onload=()=>paint(im);
+    im.onerror=()=>paint(null);
     im.src=upgradeGooglePicSize(photoUrl);
   });
 }
-async function generateAiHeroPortrait(photoUrl,name,level=1){
+async function generateGeminiHeroPortrait(photoUrl,name,level=1){
+  const prompt='Transform the person in this profile picture into a prestigious Level 10 Final Fantasy VIII Triple Triad style painterly anime character portrait card. Faithfully preserve their exact facial likeness, hair, expression, and identity from the photo. Use rich cel-shaded anime linework, dramatic warm golden rim lighting, heroic JRPG bust framing, and an atmospheric deep twilight-and-gold background matching Level 10 collectible cards. No text, no numbers, no borders, no watermark.';
   const endpoint=getAiPortraitEndpoint();
   if(endpoint&&photoUrl&&typeof fetch==='function'){
     try{
       const resp=await fetch(endpoint,{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          photoUrl:upgradeGooglePicSize(photoUrl),
-          name,
-          level,
-          stylePrompt:'FF8-style painterly anime portrait card in the exact President Level 10 Emilio Aguinaldo art style and dignified three-quarter pose, formal white rayadillo uniform with navy-gold standing collar, gold epaulettes, crimson sash, warm golden rim lighting, deep slate backdrop, no text.'
-        })
+        body:JSON.stringify({photoUrl:upgradeGooglePicSize(photoUrl),name,level,stylePrompt:prompt})
       });
       if(resp.ok){
         const data=await resp.json();
@@ -740,13 +716,39 @@ async function generateAiHeroPortrait(photoUrl,name,level=1){
       }
     }catch{}
   }
-  return composeAguinaldoPortrait(photoUrl,level);
+  const apiKey=getGeminiApiKey();
+  if(apiKey&&photoUrl&&typeof fetch==='function'){
+    try{
+      const inline=await imageUrlToInlineData(photoUrl);
+      if(inline){
+        const url='https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_IMAGE_MODEL+':generateContent?key='+encodeURIComponent(apiKey);
+        const resp=await fetch(url,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            contents:[{parts:[{text:prompt},{inlineData:inline}]}],
+            generationConfig:{responseModalities:['IMAGE']}
+          })
+        });
+        if(resp.ok){
+          const json=await resp.json();
+          const parts=json?.candidates?.[0]?.content?.parts||[];
+          const imgPart=parts.find(p=>p.inlineData?.data);
+          if(imgPart){
+            const mime=imgPart.inlineData.mimeType||'image/png';
+            return 'data:'+mime+';base64,'+imgPart.inlineData.data;
+          }
+        }
+      }
+    }catch{}
+  }
+  return stylizeLocalLevel10Portrait(photoUrl,level);
 }
 async function applyGoogleAccount({name,email,picture}){
   const prev=profile.account||{};
   const lv=prev.level||1,xp=prev.xp||0;
   const pic=upgradeGooglePicSize(picture||prev.picture||'');
-  const portraitUrl=await generateAiHeroPortrait(pic,name,lv);
+  const portraitUrl=await generateGeminiHeroPortrait(pic,name,lv);
   profile.account={name:(name||'Player').trim()||'Player',email:(email||'').trim(),picture:pic,portraitUrl,level:lv,xp};
   syncHeroCard();
   save();
@@ -765,11 +767,6 @@ function awardRankedXp(result){
   }
   const leveledUp=acc.level>oldLv;
   syncHeroCard();
-  if(leveledUp){
-    generateAiHeroPortrait(acc.picture||'',acc.name,acc.level).then(u=>{
-      if(profile.account){profile.account.portraitUrl=u;syncHeroCard();save()}
-    });
-  }
   save();
   return{gain,level:acc.level,leveledUp,maxed:acc.level>=10};
 }
@@ -784,7 +781,7 @@ function syncGoogleBtn(){
   }else{
     b.classList.remove('signed-in');
     b.innerHTML='<span style="display:inline-flex;width:15px;height:15px">'+googleLogoSvg+'</span><span>Sign in with Google</span>';
-    b.title='Sign in with Google to generate your custom Portrait Card';
+    b.title='Sign in with Google to generate your Gemini Portrait Card';
   }
 }
 function decodeJwtPayload(jwt){
@@ -797,7 +794,7 @@ function mountGisButton(slot,statusEl,onSuccess){
   const cid=getGoogleClientId();
   slot.innerHTML='';
   if(!cid){
-    slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">Add your Google OAuth Client ID below to enable one-click real Google Sign-In on your hosted site.</p>';
+    slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">Add your Google OAuth Client ID below to enable one-click Google Sign-In.</p>';
     return;
   }
   if(!window.google?.accounts?.id){
@@ -810,7 +807,7 @@ function mountGisButton(slot,statusEl,onSuccess){
     callback:async resp=>{
       const payload=decodeJwtPayload(resp.credential);
       if(!payload)return;
-      if(statusEl)statusEl.textContent='Generating your President-style Portrait Card from your Google profile picture…';
+      if(statusEl)statusEl.textContent='Gemini is scanning your Google profile photo and painting your Level 10–style portrait…';
       await applyGoogleAccount({name:payload.name,email:payload.email,picture:payload.picture});
       onSuccess();
     }
@@ -824,32 +821,34 @@ function openGoogleAuthDialog(){
   const dlg=document.createElement('dialog');
   dlg.id='google-auth-dialog';
   dlg.innerHTML='<div class="panel"><h3>'+(acc?'Your Google Portrait Card':'Sign in with Google')+'</h3>'+
-    '<div class="auth-preview-row"><img id="auth-prev-img" src="'+esc(acc?.portraitUrl||artURL(cards[99]))+'" alt="Portrait preview">'+
-    '<p>'+(acc?'Signed in as <strong>'+esc(acc.name)+'</strong> (Lv. '+acc.level+'). Your Portrait Card uses the President Level 10 art style with the Google logo badge.':'Sign in with your Google Account to generate a President Level 10–style <strong>Emilio Aguinaldo–pose</strong> Portrait Card from your Google profile picture.')+'</p></div>'+
+    '<div class="auth-preview-row">'+(acc?.portraitUrl?'<img id="auth-prev-img" src="'+esc(acc.portraitUrl)+'" alt="Portrait preview">':'<div style="width:48px;height:60px;flex:none">'+tile(HERO_ID,0,'','','',true)+'</div>')+
+    '<p>'+(acc?'Signed in as <strong>'+esc(acc.name)+'</strong> (Lv. '+acc.level+'). Your Portrait Card uses the Level 10 art style with the Google logo badge.':'Sign in with Google so Gemini can scan your Google profile picture and generate your custom <strong>Level 10 anime Portrait Card</strong>.')+'</p></div>'+
     '<div id="gis-slot"></div><div class="auth-status" id="auth-status"></div>'+
-    '<details class="auth-cfg"><summary>Configure Live Google OAuth &amp; AI Endpoint</summary>'+
+    '<details class="auth-cfg"><summary>Gemini Portrait &amp; OAuth Settings</summary>'+
     '<div class="auth-form">'+
-    '<label>Google OAuth Client ID (for real Google Sign-In)<input type="text" id="cfg-cid" value="'+esc(getGoogleClientId())+'" placeholder="1234567890-xxxx.apps.googleusercontent.com"></label>'+
-    '<label>Optional AI Portrait API Endpoint (POST JSON)<input type="url" id="cfg-ai-url" value="'+esc(getAiPortraitEndpoint())+'" placeholder="https://your-service.run.app/generate-portrait"></label>'+
-    '<div class="row"><button type="button" class="primary" id="cfg-save">Save &amp; Enable Google Sign-In</button></div>'+
+    '<label>Gemini API Key (from aistudio.google.com/apikey — for live Gemini portrait generation)<input type="text" id="cfg-gem-key" value="'+esc(getGeminiApiKey())+'" placeholder="AIzaSy..."></label>'+
+    '<label>Optional Backend Portrait Proxy URL (keeps key server-side)<input type="url" id="cfg-ai-url" value="'+esc(getAiPortraitEndpoint())+'" placeholder="https://your-service.run.app/generate-portrait"></label>'+
+    '<label>Google OAuth Client ID<input type="text" id="cfg-cid" value="'+esc(getGoogleClientId())+'" placeholder="369047758761-...apps.googleusercontent.com"></label>'+
+    '<div class="row"><button type="button" class="primary" id="cfg-save">Save Settings</button></div>'+
     '</div></details>'+
     '<details class="auth-cfg"'+(getGoogleClientId()?'':' open')+'><summary>Manual / Offline Preview Sign-In</summary>'+
     '<form class="auth-form" id="auth-form">'+
     '<label>Google Display Name<input type="text" id="auth-name" required maxlength="28" value="'+esc(acc?.name||'')+'" placeholder="e.g. Juan Dela Cruz"></label>'+
     '<label>Google Email<input type="email" id="auth-email" value="'+esc(acc?.email||'')+'" placeholder="name@gmail.com"></label>'+
-    '<label>Google Profile Picture (upload or paste URL)<input type="file" id="auth-file" accept="image/*"><input type="url" id="auth-pic-url" value="'+esc(acc?.picture&&!acc.picture.startsWith('data:')?acc.picture:'')+'" placeholder="https://lh3.googleusercontent.com/..."></label>'+
+    '<label>Profile Picture (upload or paste URL)<input type="file" id="auth-file" accept="image/*"><input type="url" id="auth-pic-url" value="'+esc(acc?.picture&&!acc.picture.startsWith('data:')?acc.picture:'')+'" placeholder="https://lh3.googleusercontent.com/..."></label>'+
     '<div class="row"><button type="submit" class="primary">'+(acc?'Regenerate Portrait Card':'Generate Portrait Card')+'</button>'+(acc?'<button type="button" id="auth-signout">Sign out</button>':'')+'<button type="button" id="auth-close">Cancel</button></div>'+
     '</form></details></div>';
   document.body.append(dlg);
-  const slot=dlg.querySelector('#gis-slot'),statusEl=dlg.querySelector('#auth-status'),prevImg=dlg.querySelector('#auth-prev-img');
+  const slot=dlg.querySelector('#gis-slot'),statusEl=dlg.querySelector('#auth-status');
   const closeDlg=()=>{dlg.close();dlg.remove()};
   mountGisButton(slot,statusEl,closeDlg);
   dlg.querySelector('#cfg-save').addEventListener('click',()=>{
     try{
-      localStorage.setItem('isla-triad-google-client-id',dlg.querySelector('#cfg-cid').value.trim());
+      localStorage.setItem('isla-triad-gemini-api-key',dlg.querySelector('#cfg-gem-key').value.trim());
       localStorage.setItem('isla-triad-ai-portrait-url',dlg.querySelector('#cfg-ai-url').value.trim());
+      localStorage.setItem('isla-triad-google-client-id',dlg.querySelector('#cfg-cid').value.trim());
     }catch{}
-    statusEl.textContent='Configuration saved. Initializing Google Sign-In…';
+    statusEl.textContent='Settings saved. Ready for Gemini portrait generation!';
     mountGisButton(slot,statusEl,closeDlg);
   });
   let pickedDataUrl=acc?.picture&&acc.picture.startsWith('data:')?acc.picture:'';
@@ -857,21 +856,17 @@ function openGoogleAuthDialog(){
   fileIn.addEventListener('change',()=>{
     const f=fileIn.files?.[0];if(!f)return;
     const rd=new FileReader();
-    rd.onload=async()=>{pickedDataUrl=String(rd.result||'');statusEl.textContent='Generating portrait preview…';const u=await generateAiHeroPortrait(pickedDataUrl,dlg.querySelector('#auth-name').value||'Player',acc?.level||1);if(u)prevImg.src=u;statusEl.textContent=''};
+    rd.onload=()=>{pickedDataUrl=String(rd.result||'')};
     rd.readAsDataURL(f);
   });
-  urlIn.addEventListener('change',async()=>{
-    const u=urlIn.value.trim();if(!u)return;
-    pickedDataUrl='';statusEl.textContent='Generating portrait preview…';
-    const p=await generateAiHeroPortrait(u,dlg.querySelector('#auth-name').value||'Player',acc?.level||1);if(p)prevImg.src=p;statusEl.textContent='';
-  });
+  urlIn.addEventListener('change',()=>{if(urlIn.value.trim())pickedDataUrl=''});
   dlg.querySelector('#auth-close').addEventListener('click',closeDlg);
   dlg.querySelector('#auth-signout')?.addEventListener('click',()=>{
     delete profile.account;syncHeroCard();save();closeDlg();render();
   });
   dlg.querySelector('#auth-form').addEventListener('submit',async e=>{
     e.preventDefault();
-    statusEl.textContent='Generating your President-style Portrait Card…';
+    statusEl.textContent='Generating your Level 10–style Portrait Card…';
     const nm=dlg.querySelector('#auth-name').value.trim()||'Player';
     const em=dlg.querySelector('#auth-email').value.trim();
     const pic=pickedDataUrl||urlIn.value.trim();
@@ -883,7 +878,7 @@ function openGoogleAuthDialog(){
 function heroWidgetUI(){
   const acc=profile.account;
   if(!acc){
-    return '<div class="panel"><h2>Your Portrait Card</h2><div class="hero-widget"><div class="hero-meta" style="grid-column:1/-1"><p class="muted" style="margin:0 0 10px;text-align:left">Sign in with Google to generate your custom President Level 10–style <strong>Emilio Aguinaldo–pose</strong> Portrait Card using your Google profile picture and level it up in Ranked AI.</p><div class="hero-actions"><button type="button" class="primary" data-act="googleauth">Sign in with Google</button></div></div></div></div>';
+    return '<div class="panel"><h2>Your Portrait Card</h2><div class="hero-widget">'+tile(HERO_ID,0,'','','',true)+'<div class="hero-meta"><h3>Unrevealed Card</h3><div class="hero-sub">Sign in to reveal your Portrait</div><p class="muted" style="margin:0 0 8px;font-size:12px;text-align:left">Sign in with Google so Gemini can scan your Google profile picture and generate your Level 10–style Portrait Card.</p><div class="hero-actions"><button type="button" class="primary" data-act="googleauth">Sign in with Google</button></div></div></div></div>';
   }
   const lv=acc.level||1,xp=acc.xp||0,needXp=heroNeedXp(lv),pct=lv>=10?100:Math.min(100,Math.round(xp/needXp*100));
   return '<div class="panel"><h2>Your Portrait Card</h2><div class="hero-widget">'+tile(HERO_ID,0)+'<div class="hero-meta"><h3>'+esc(acc.name)+'</h3><div class="hero-sub">Lv. '+lv+' · '+HERO_TITLES[lv-1]+'</div><div class="hero-xp-row"><span>Ranked XP</span><span>'+(lv>=10?'MAX':xp+' / '+needXp)+'</span></div><div class="hero-xp-bar"><div class="hero-xp-fill" style="width:'+pct+'%"></div></div><div class="hero-actions"><button type="button" data-act="googleauth">Edit / Sign Out</button></div></div></div></div>';
@@ -893,7 +888,7 @@ const article=c=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(c.wiki.repl
 function photoMarkup(c){const p=photos.get(c.id);return p?.url?`<img class="photo" data-photo="${c.id}" decoding="async" src="${esc(p.url)}" alt="" onerror="this.hidden=true;this.closest('.tile')?.classList.add('img-offline')">`:''}
 function fallback(c){const symbol=c.level<=5?'✦':c.level<=7?'⌂':c.level<=9?'◇':'♜';return `<div class="photoFallback"><span>${symbol}</span><small>${esc(c.category)}</small></div>`}
 function artURL(c){return photos.get(c.id)?.url||''}
-const phSunStars=`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="#FFD700"><circle cx="20" cy="20" r="6"/><path d="M20 4l2 8h-4zm0 32l2-8h-4zM4 20l8-2v4zm32 0l-8-2v4zM8.7 8.7l6.9 4.1-2.8 2.8zm22.6 22.6l-6.9-4.1 2.8-2.8zm0-22.6l-4.1 6.9-2.8-2.8zM8.7 31.3l4.1-6.9 2.8 2.8z"/><polygon points="20,1 21,3.5 23.5,3.5 21.5,5 22.2,7.3 20,5.9 17.8,7.3 18.5,5 16.5,3.5 19,3.5"/><polygon points="5,33 5.8,35 7.9,35 6.2,36.2 6.8,38.2 5,37 3.2,38.2 3.8,36.2 2.1,35 4.2,35"/><polygon points="35,33 35.8,35 37.9,35 36.2,36.2 36.8,38.2 35,37 33.2,38.2 33.8,36.2 32.1,35 34.2,35"/></svg>`;function tile(id,p,attrs='',extra='',qty='',hidden=false,mod=0){const c=cards[id];if(hidden)return `<button class="tile back ${c&&c.level===10?'back-l10':''} ${extra}" ${attrs} aria-label="Face-down card"></button>`;const tier=(c.isHero||c.level===10)?'tier-4':c.level<=5?'tier-1':c.level<=7?'tier-2':'tier-3';const l10Marks=c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.level===10?`<span class="l10-corner tl" aria-hidden="true">${phSunStars}</span><span class="l10-corner br" aria-hidden="true">${phSunStars}</span>`:'';return `<button class="tile ${p?'red':'blue'} ${tier} ${extra}" ${attrs} title="${esc(c.name)} · T ${rank(c.r[0])} R ${rank(c.r[1])} B ${rank(c.r[2])} L ${rank(c.r[3])}">${fallback(c)}${photoMarkup(c)}<span class="tint"></span>${l10Marks}<span class="rankcluster">${c.r.map(n=>`<span>${rank(n)}</span>`).join('')}</span><span class="meta">${qty|| (mod?(mod>0?'+1':'−1'):'L'+c.level)}${c.element?elms[c.element]:''}</span><span class="name">${esc(c.name)}</span></button>`}
+const phSunStars=`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="#FFD700"><circle cx="20" cy="20" r="6"/><path d="M20 4l2 8h-4zm0 32l2-8h-4zM4 20l8-2v4zm32 0l-8-2v4zM8.7 8.7l6.9 4.1-2.8 2.8zm22.6 22.6l-6.9-4.1 2.8-2.8zm0-22.6l-4.1 6.9-2.8-2.8zM8.7 31.3l4.1-6.9 2.8 2.8z"/><polygon points="20,1 21,3.5 23.5,3.5 21.5,5 22.2,7.3 20,5.9 17.8,7.3 18.5,5 16.5,3.5 19,3.5"/><polygon points="5,33 5.8,35 7.9,35 6.2,36.2 6.8,38.2 5,37 3.2,38.2 3.8,36.2 2.1,35 4.2,35"/><polygon points="35,33 35.8,35 37.9,35 36.2,36.2 36.8,38.2 35,37 33.2,38.2 33.8,36.2 32.1,35 34.2,35"/></svg>`;function tile(id,p,attrs='',extra='',qty='',hidden=false,mod=0){const c=cards[id];if(hidden)return `<button class="tile back ${c&&(c.level===10||c.isHero)?'back-l10':''} ${extra}" ${attrs} aria-label="Face-down card"></button>`;const tier=(c.isHero||c.level===10)?'tier-4':c.level<=5?'tier-1':c.level<=7?'tier-2':'tier-3';const l10Marks=c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.level===10?`<span class="l10-corner tl" aria-hidden="true">${phSunStars}</span><span class="l10-corner br" aria-hidden="true">${phSunStars}</span>`:'';return `<button class="tile ${p?'red':'blue'} ${tier} ${extra}" ${attrs} title="${esc(c.name)} · T ${rank(c.r[0])} R ${rank(c.r[1])} B ${rank(c.r[2])} L ${rank(c.r[3])}">${fallback(c)}${photoMarkup(c)}<span class="tint"></span>${l10Marks}<span class="rankcluster">${c.r.map(n=>`<span>${rank(n)}</span>`).join('')}</span><span class="meta">${qty|| (mod?(mod>0?'+1':'−1'):'L'+c.level)}${c.element?elms[c.element]:''}</span><span class="name">${esc(c.name)}</span></button>`}
 function openCreditsDialog(){if(root.querySelector('#credits-dialog'))return;const dlg=document.createElement('dialog');dlg.id='credits-dialog';dlg.setAttribute('aria-labelledby','credits-title');dlg.innerHTML=`<div class="sheet-head"><h2 id="credits-title">Card Gallery Credits</h2><button type="button" data-close-credits autofocus>Close</button></div><p class="muted">All 110 cards include bundled offline FF8-style anime artwork. Wikipedia links are provided for heritage reference.</p><div class="creditlist">${cards.map(c=>`<div><b>L${c.level} ${esc(c.name)}</b> · <a href="${article(c)}" target="_blank" rel="noopener">Wikipedia</a> · ${esc(photos.get(c.id)?.credit||'Offline FF8-style anime art')}</div>`).join('')}</div>`;dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('[data-close-credits]'))dlg.close()});dlg.addEventListener('close',()=>dlg.remove(),{once:true});root.append(dlg);dlg.showModal()}
 function score(p){return hands[p].filter(x=>x!==null).length+board.filter(x=>x&&x.owner===p).length}
 function stack(p){return `<div class="stackhand">${hands[p].map((id,i)=>{let hidden=stage==='deal'||(p===1&&!opts.open),attr=`style="--i:${i+p*2};--z:${i+1}" data-hand="${p},${i}"`;return id===null?`<button class="tile back used" ${attr} disabled></button>`:tile(id,p,attr,`${stage==='deal'?'deal':stage==='reveal'&&!hidden?'reveal':''} ${p===0&&i===sel?'selected':''}`,'',hidden)}).join('')}</div>`}
