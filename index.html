@@ -708,11 +708,29 @@ const HERO_ID=110;
 const HERO_RANKS=[[3,4,3,4],[4,4,4,4],[5,4,4,5],[5,5,5,5],[6,5,5,6],[7,6,5,6],[7,7,6,7],[8,7,6,8],[9,8,7,8],[10,8,7,9]];
 const HERO_TITLES=['Starter Hero','Island Scout','Card Duelist','Barrio Tactician','Vanguard','Katipunan Ace','Archipelago Captain','Triad General','Grand Strategist','Legend of Isla'];
 cards.push({id:HERO_ID,name:'My Portrait',wiki:'Emilio Aguinaldo',level:1,r:[3,4,3,4],element:'',category:'Player Portrait',isHero:true});
+HERO_RANKS.forEach(r=>Object.freeze(r));Object.freeze(HERO_RANKS);Object.freeze(HERO_TITLES);
+cards.forEach((c,idx)=>{if(idx!==HERO_ID){Object.freeze(c.r);Object.freeze(c);}});Object.freeze(cards);
 const starterIds=[0,1,3,5,6,7,9];
 function starter(){const a=Array(cards.length).fill(0);starterIds.forEach(id=>a[id]=1);return a}
-function load(){try{const s=JSON.parse(localStorage.getItem(saveKey));if(s&&Array.isArray(s.stock)&&(s.stock.length===110||s.stock.length===cards.length)){if(s.stock.length===110)s.stock.push(s.account?1:0);if(s.stock.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=cap(i)))return s}}catch{}return {stock:starter(),wins:0,losses:0,draws:0}}
+function computeSaveSeal(p){
+  const payload=[p.stock.join(','),p.wins|0,p.losses|0,p.draws|0,p.account?.level||0,p.account?.xp||0,p.account?.sub||''].join('|');
+  let h1=0x811c9dc5,h2=0x9e3779b9;
+  const salt='IT-SEAL-v2#89';
+  const full=salt+payload+salt;
+  for(let i=0;i<full.length;i++){const ch=full.charCodeAt(i);h1=Math.imul(h1^ch,0x01000193);h2=Math.imul(h2^(ch+i),0x85ebca6b);}
+  return ((h1>>>0).toString(36)+'-'+(h2>>>0).toString(36));
+}
+function clampProfileState(p){
+  if(!p||!Array.isArray(p.stock))return;
+  for(let i=0;i<cards.length;i++){const v=Number.isInteger(p.stock[i])?p.stock[i]:0;p.stock[i]=Math.max(0,Math.min(cap(i),v));}
+  p.wins=Math.max(0,Math.floor(Number(p.wins)||0));
+  p.losses=Math.max(0,Math.floor(Number(p.losses)||0));
+  p.draws=Math.max(0,Math.floor(Number(p.draws)||0));
+  if(p.account){p.account.level=Math.max(1,Math.min(10,Math.floor(Number(p.account.level)||1)));p.account.xp=Math.max(0,Math.floor(Number(p.account.xp)||0));}
+}
+function load(){try{const raw=JSON.parse(localStorage.getItem(saveKey));if(!raw)return {stock:starter(),wins:0,losses:0,draws:0};let s=raw;if(raw.v===2&&raw.d&&typeof raw.s==='string'){if(computeSaveSeal(raw.d)!==raw.s)return {stock:starter(),wins:0,losses:0,draws:0};s=raw.d;}if(s&&Array.isArray(s.stock)&&(s.stock.length===110||s.stock.length===cards.length)){if(s.stock.length===110)s.stock.push(s.account?1:0);if(s.stock.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=cap(i)))return s}}catch{}return {stock:starter(),wins:0,losses:0,draws:0}}
 let practiceProfile=null;let profile=load();function recordRuleUse(r){if(!r||practiceProfile)return;profile.ruleCounts=profile.ruleCounts||{};profile.ruleCounts[r]=(profile.ruleCounts[r]||0)+1;save()}
-let uiReady=false;function save(skipCloud=false){if(practiceProfile)return;try{localStorage.setItem(saveKey,JSON.stringify(profile))}catch{}if(uiReady){syncHeaderStats();if(activeView==='cards')renderCardsView();else if(activeView==='stats')renderStatsView();if(!skipCloud&&typeof scheduleCloudSave==='function')scheduleCloudSave()}}save(true);
+let uiReady=false;function save(skipCloud=false){if(practiceProfile)return;clampProfileState(profile);try{localStorage.setItem(saveKey,JSON.stringify({v:2,d:profile,s:computeSaveSeal(profile)}))}catch{}if(uiReady){syncHeaderStats();if(activeView==='cards')renderCardsView();else if(activeView==='stats')renderStatsView();if(!skipCloud&&typeof scheduleCloudSave==='function')scheduleCloudSave()}}save(true);
 let opts={open:true,same:false,plus:false,elemental:false},gameMode='normal',lastXpInfo=null,phase=(profile.tutorialComplete||profile.skipTutorial)?'setup':'tutorial',deck=[],ai=[],hands=[],board=Array(9).fill(null),terrain=[],turn=0,sel=-1,busy=false,token=0,level=0,query='',myRule='One',aiRule='',trade='',message='',last=-1,claims=[],need=0,stage='',statsResult='',transfers=[],completed=[],received=[[],[]],resultScore=[5,5],tradeIntro=false;
 const total=()=>profile.stock.reduce((a,b)=>a+b,0),remaining=id=>profile.stock[id]-deck.filter(x=>x===id).length,byPower=(a,b)=>cards[b].r.reduce((x,y)=>x+y,0)-cards[a].r.reduce((x,y)=>x+y,0);
 
@@ -921,10 +939,12 @@ async function generateGeminiHeroPortrait(photoUrl,name,level=1){
   const endpoint=getAiPortraitEndpoint();
   if(endpoint&&photoUrl&&typeof fetch==='function'){
     try{
+      const hdrs={'Content-Type':'application/json'};
+      if(googleIdToken)hdrs['Authorization']='Bearer '+googleIdToken;
       const resp=await fetch(endpoint,{
         method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({photoUrl:upgradeGooglePicSize(photoUrl),name,level,stylePrompt:prompt})
+        headers:hdrs,
+        body:JSON.stringify({photoUrl:upgradeGooglePicSize(photoUrl),name,level})
       });
       if(resp.ok){
         const data=await resp.json();
