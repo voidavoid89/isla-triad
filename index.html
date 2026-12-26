@@ -96,17 +96,27 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tile .tint{position:absolute;inset:0;background:linear-gradient(0deg,#0d234d9c,transparent 40%),linear-gradient(145deg,#fff4 0%,transparent 29%,transparent 72%,#0003);box-shadow:inset 0 0 0 2px #f8e6be9c,inset 0 0 12px #0006;pointer-events:none}
 .tile.red .tint{background:linear-gradient(0deg,#74162d9c,transparent 40%),linear-gradient(145deg,#fff4,transparent 35%,#0002)}
 .tile::after{content:'';position:absolute;inset:2px;border:1px solid #fff5;box-shadow:inset 1px 1px 2px #fff5,inset -1px -1px 2px #0008;pointer-events:none;border-radius:2px;z-index:4}
-.tile.tier-1::after{inset:3px;border:1.5px solid rgba(110,224,142,.48);box-shadow:inset 0 0 0 1px rgba(110,224,142,.18);z-index:5}
-.tile.tier-2::after{inset:3px;border:1.5px solid rgba(116,188,255,.52);box-shadow:inset 0 0 0 1px rgba(116,188,255,.2);z-index:5}
-.tile.tier-3::after{inset:3px;padding:1.8px;border:none;box-shadow:none;border-radius:3px;background:linear-gradient(135deg,#9b59d0,#f3cc5a 32%,#7b3eb5 64%,#ffd966);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;z-index:5}
-.tile.tier-4::after{inset:3px;border:1px solid rgba(255,215,0,.38);box-shadow:none;z-index:5}
+.tile.tier-1:not(.ascended)::after,.tile.tier-2:not(.ascended)::after,.tile.tier-3:not(.ascended)::after,.tile.tier-4:not(.ascended)::after{display:none}
+.tribal-frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.tribal-frame svg{display:block;width:100%;height:100%}
+@keyframes tribalGoldSweep{0%{transform:translateX(-140%) skewX(-24deg);opacity:0}20%,50%{opacity:.38}70%,100%{transform:translateX(220%) skewX(-24deg);opacity:0}}
+.tribal-shimmer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.tribal-shimmer::after{content:'';position:absolute;top:0;bottom:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,232,140,.42),transparent);animation:tribalGoldSweep 4.4s ease-in-out infinite}
+.lvl-pips{position:absolute;left:7%;bottom:6%;z-index:7;display:inline-flex;align-items:center;gap:clamp(3px,.55vw,5px);opacity:.8;pointer-events:none;filter:drop-shadow(0 1px 2px #000d)}
+.pickerOverlay .tile .lvl-pips,.card-wall .tile .lvl-pips{bottom:22%}
+.lvl-pip{width:clamp(4px,.75vw,6.5px);height:clamp(4px,.75vw,6.5px);transform:rotate(45deg);display:inline-block;flex:none}
+.lvl-pips.t1 .lvl-pip{background:#8df0a9;border:1px solid #164726;box-shadow:0 0 4px rgba(110,224,142,.75)}
+.lvl-pips.t2 .lvl-pip{background:#a6d8ff;border:1px solid #16447a;box-shadow:0 0 4px rgba(116,188,255,.8)}
+.lvl-pips.t3 .lvl-pip{background:linear-gradient(135deg,#c98aff,#ffd966);border:1px solid #4d1f7a;box-shadow:0 0 4px rgba(255,217,102,.8)}
+.lvl-pips.t4{line-height:1}
+.lvl-pips.t4 .lvl-star{font-size:clamp(8px,1.2vw,11px);line-height:1;color:#fff0a6;text-shadow:0 0 5px rgba(255,215,0,.9),0 1px 1px #4d2e00}
 .l10-corner{position:absolute;width:clamp(14px,22%,24px);height:clamp(14px,22%,24px);pointer-events:none;z-index:6;filter:drop-shadow(0 1px 2px #000c)}
 .l10-corner.tl{top:4px;left:4px}
 .l10-corner.br{bottom:4px;right:4px}
 .l10-corner svg{display:block;width:100%;height:100%}
-.tile .name{display:none;position:absolute;bottom:0;left:0;right:0;font-weight:700;font-size:clamp(8px,1.2vw,12px);line-height:1.12;padding:3px 2px;text-align:center;overflow-wrap:anywhere;border-top:1px solid #e2c79066;background:linear-gradient(#183c70ed,#0a1c36f5);text-shadow:0 1px 1px #000}
+.tile .name{display:none;position:absolute;bottom:0;left:0;right:0;z-index:8;font-weight:700;font-size:clamp(8px,1.2vw,12px);line-height:1.12;padding:3px 2px;text-align:center;overflow-wrap:anywhere;border-top:1px solid #e2c79066;background:linear-gradient(#183c70ed,#0a1c36f5);text-shadow:0 1px 1px #000}
 .tile.red .name{background:linear-gradient(#964654f0,#49192bf7)}
-.tile .meta{display:none;position:absolute;top:3%;right:3%;font-size:clamp(8px,1vw,11px);font-weight:700;background:#1b202cd9;border:1px solid #e2c79080;border-radius:3px;padding:2px}
+.tile .meta{display:none;position:absolute;top:4%;right:4%;z-index:9;font-size:clamp(10px,1.25vw,13.5px);line-height:1.1;font-weight:800;color:#fff;background:#111622eb;border:1px solid #e7cc93b0;border-radius:4px;padding:2.5px 5px;box-shadow:0 1px 4px #000b}
 .pickerOverlay .tile .meta,.pickerOverlay .tile .name{display:block}
 .rankcluster{position:absolute;top:4%;left:4%;z-index:7;display:grid;grid-template-columns:repeat(3,1em);grid-template-rows:repeat(3,.92em);font-weight:700;font-size:clamp(10px,1.8vw,19px);line-height:1;text-align:center;background:transparent;border:none;box-shadow:none;padding:0;color:#fff;-webkit-text-stroke:0.7px #4d3605;paint-order:stroke fill;text-shadow:0.6px 0 0 #4d3605,-0.6px 0 0 #4d3605,0 0.6px 0 #4d3605,0 -0.6px 0 #4d3605,0 1px 2px #0009}
 .rankcluster span:nth-child(1){grid-column:2}
@@ -343,7 +353,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   .pickerTitle{font-size:12px}
   .rankcluster,.pickerOverlay .rankcluster{font-size:clamp(8.5px,2.3vw,12.5px);padding:1px}
   .tile .name,.pickerOverlay .tile .name{font-size:clamp(7.5px,2vw,10.5px);padding:2px 1px}
-  .tile .meta{font-size:7.5px;padding:1px}
+  .tile .meta{font-size:10px;padding:2px 4px}
   .deckscore span,.arena .center small{font-size:9.5px}
   .tutpanel{max-height:none;overflow:visible;padding:12px}
   .tutexample{flex-wrap:wrap;justify-content:center}
@@ -467,7 +477,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .auth-cfg summary{cursor:pointer;font-weight:700;color:#ffe2a8;user-select:none}
 .auth-cfg .auth-form{margin-top:8px}
 .auth-status{font-size:12.5px;color:#ffe2a8;min-height:18px;margin-top:6px;text-align:center}
-#gis-slot{display:flex;justify-content:center;margin:10px 0 4px;min-height:42px}
+#gis-slot{position:relative;display:flex;justify-content:center;align-items:center;margin:10px 0 4px;height:44px;min-height:44px;max-height:44px;width:100%;overflow:hidden}
 .hero-meta{text-align:left;min-width:0}
 .hero-meta h3{font-size:14px;color:#ffe2a8;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hero-meta .hero-sub{font-size:11.5px;color:#c7c0b2;margin-bottom:6px}
@@ -606,7 +616,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 
 
 /* Startup Sign-In Gate & Guest Disclaimer Sheet */
-.startup-gate{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 24%,#2d384d 0%,#151923 56%,#0c0f15 100%);overflow-y:auto}
+.startup-gate{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 24%,#2d384d 0%,#151923 56%,#0c0f15 100%);overflow-y:auto;opacity:1;transition:opacity .2s ease}
+.startup-gate.closing{opacity:0;pointer-events:none}
 .startup-gate[hidden]{display:none}
 .gate-card{width:100%;max-width:420px;background:linear-gradient(180deg,#202633,#151a24);border:1.5px solid #d7ba8388;border-radius:16px;padding:28px 24px 24px;box-shadow:0 24px 64px rgba(0,0,0,.78),inset 0 1px 0 rgba(255,232,175,.18);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .gate-emblem,.gate-emblem.tile.back{width:84px;height:84px;min-width:84px;min-height:84px;aspect-ratio:1/1;border-radius:50%;padding:0;margin:0;flex:none;overflow:hidden;border:2.5px solid #e7c589;box-shadow:0 0 26px rgba(242,196,90,.34),0 8px 20px rgba(0,0,0,.62);background-size:cover;background-position:center;pointer-events:none}
@@ -614,7 +625,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .gate-card h1{margin:0;font-size:clamp(24px,5vw,30px);letter-spacing:.08em;color:#fff2d1;text-transform:uppercase}
 .gate-sub{margin:0;font-size:13.5px;line-height:1.5;color:#c5ccd8;max-width:340px}
 .gate-gis-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:4px}
-#gate-gis-slot{display:flex;justify-content:center;align-items:center;min-height:44px;width:100%}
+#gate-gis-slot{position:relative;display:flex;justify-content:center;align-items:center;height:44px;min-height:44px;max-height:44px;width:100%;overflow:hidden}
+.gis-placeholder{position:absolute;inset:0;margin:auto;width:min(300px,100%);height:40px;border-radius:999px;background:linear-gradient(90deg,#253047 25%,#31405e 50%,#253047 75%);background-size:200% 100%;animation:gis-shimmer 1.3s ease-in-out infinite;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#b8c4da;font-size:13px;font-weight:600;transition:opacity .2s ease;pointer-events:none}
+.gis-placeholder.done{opacity:0}
+.gis-btn-layer{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;width:100%;height:44px;opacity:0;transition:opacity .22s ease}
+.gis-btn-layer.ready{opacity:1}
+@keyframes gis-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .gate-google-fallback{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(300px,100%);height:42px;border-radius:999px;background:#fff;color:#202124;border:1px solid #dadce0;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .gate-google-fallback:hover{background:#f7f8f9}
 .gate-divider{width:100%;display:flex;align-items:center;gap:10px;color:#8e97a8;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
@@ -622,7 +638,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .gate-guest-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(300px,100%);height:42px;border-radius:999px;background:rgba(36,44,58,.9);border:1.5px solid #8a7856;color:#f5d89e;font-weight:700;font-size:14px;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .12s ease}
 .gate-guest-pill:hover{background:#2c3648;border-color:#e7c589}
 .gate-guest-pill:active{transform:scale(.98)}
-.gate-status{font-size:12.5px;color:#ffe2a8;min-height:18px;line-height:1.4}
+.gate-status{font-size:12.5px;color:#ffe2a8;height:34px;min-height:34px;display:flex;align-items:center;justify-content:center;line-height:1.35;overflow:hidden}
 .gate-footnote{font-size:11.5px;color:#939cad;margin:2px 0 0;line-height:1.4}
 .guest-sheet-backdrop{position:fixed;inset:0;z-index:540;background:rgba(6,8,12,.76);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
 .guest-sheet-backdrop[hidden]{display:none}
@@ -639,7 +655,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   .guest-sheet-backdrop{align-items:flex-end;padding:0}
   .guest-sheet{max-width:100%;border-radius:18px 18px 0 0;border-left:none;border-right:none;border-bottom:none;padding:20px 18px max(22px,env(safe-area-inset-bottom))}
 }
-</style></head><body><div class="startup-gate" id="startup-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+</style></head><body><svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true"><defs><linearGradient id="trBlueG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bfe3ff"/><stop offset="50%" stop-color="#69b6ff"/><stop offset="100%" stop-color="#a8d8ff"/></linearGradient><linearGradient id="trPgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a55ee0"/><stop offset="32%" stop-color="#ffd966"/><stop offset="66%" stop-color="#7b3eb5"/><stop offset="100%" stop-color="#ffd966"/></linearGradient><linearGradient id="trGoldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#ffd700"/><stop offset="70%" stop-color="#c98e10"/><stop offset="100%" stop-color="#fff2ad"/></linearGradient></defs></svg><div class="startup-gate" id="startup-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate-card">
     <div class="gate-emblem tile back" aria-hidden="true"></div>
     <h1 id="gate-title">Isla Triad</h1>
@@ -1204,20 +1220,37 @@ function isGisOriginAllowed(){
 }
 function mountGisButton(slot,statusEl,onSuccess,allowPrompt=false){
   const cid=getGoogleClientId();
-  slot.innerHTML='';
   if(!cid){
+    slot.dataset.gisState='';
     slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">Google Sign-In is unavailable until an OAuth Client ID is configured.</p>';
     return false;
   }
   if(!isGisOriginAllowed()){
+    slot.dataset.gisState='';
     slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">One-click Google Sign-In runs on your published GitHub Pages site.</p>';
     return false;
   }
   if(!window.google?.accounts?.id){
-    slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">Loading Google Sign-In…</p>';
-    setTimeout(()=>{if(document.body.contains(slot))mountGisButton(slot,statusEl,onSuccess,allowPrompt)},700);
+    if(!slot.querySelector('.gis-placeholder')){
+      slot.innerHTML='<div class="gis-placeholder">Loading Google Sign-In…</div>';
+    }
+    setTimeout(()=>{if(document.body.contains(slot)&&slot.dataset.gisState!=='mounted')mountGisButton(slot,statusEl,onSuccess,allowPrompt)},200);
     return false;
   }
+  if(slot.dataset.gisState==='mounted'&&slot.querySelector('.gis-btn-layer'))return true;
+  slot.dataset.gisState='mounted';
+  slot.innerHTML='<div class="gis-placeholder">Loading Google Sign-In…</div><div class="gis-btn-layer"></div>';
+  const placeholder=slot.querySelector('.gis-placeholder');
+  const layer=slot.querySelector('.gis-btn-layer');
+  let revealed=false;
+  const reveal=()=>{
+    if(revealed)return;
+    revealed=true;
+    requestAnimationFrame(()=>{
+      if(layer)layer.classList.add('ready');
+      if(placeholder)placeholder.classList.add('done');
+    });
+  };
   try{
     window.google.accounts.id.initialize({
       client_id:cid,
@@ -1237,10 +1270,25 @@ function mountGisButton(slot,statusEl,onSuccess,allowPrompt=false){
         onSuccess();
       }
     });
-    window.google.accounts.id.renderButton(slot,{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',width:300});
+    window.google.accounts.id.renderButton(layer,{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',width:300});
+    const attachIframeLoad=()=>{
+      const ifr=layer.querySelector('iframe');
+      if(ifr){
+        ifr.addEventListener('load',()=>setTimeout(reveal,120),{once:true});
+        return true;
+      }
+      return false;
+    };
+    if(!attachIframeLoad()){
+      const mo=new MutationObserver(()=>{if(attachIframeLoad())mo.disconnect()});
+      mo.observe(layer,{childList:true,subtree:true});
+      setTimeout(()=>mo.disconnect(),1200);
+    }
+    setTimeout(reveal,950);
     if(allowPrompt){try{window.google.accounts.id.prompt()}catch{}}
     return true;
   }catch{
+    slot.dataset.gisState='';
     slot.innerHTML='<p class="muted" style="font-size:12px;margin:0;text-align:center">Google Sign-In could not load on this host.</p>';
     return false;
   }
@@ -1294,7 +1342,26 @@ const article=c=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(c.wiki.repl
 function photoMarkup(c){const p=photos.get(c.id);return p?.url?`<img class="photo" data-photo="${c.id}" decoding="async" src="${esc(p.url)}" alt="" onerror="this.hidden=true;this.closest('.tile')?.classList.add('img-offline')">`:''}
 function fallback(c){const symbol=c.level<=5?'✦':c.level<=7?'⌂':c.level<=9?'◇':'♜';return `<div class="photoFallback"><span>${symbol}</span><small>${esc(c.category)}</small></div>`}
 function artURL(c){return photos.get(c.id)?.url||''}
-const phSunStars=`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="#FFD700"><circle cx="20" cy="20" r="6"/><path d="M20 4l2 8h-4zm0 32l2-8h-4zM4 20l8-2v4zm32 0l-8-2v4zM8.7 8.7l6.9 4.1-2.8 2.8zm22.6 22.6l-6.9-4.1 2.8-2.8zm0-22.6l-4.1 6.9-2.8-2.8zM8.7 31.3l4.1-6.9 2.8 2.8z"/><polygon points="20,1 21,3.5 23.5,3.5 21.5,5 22.2,7.3 20,5.9 17.8,7.3 18.5,5 16.5,3.5 19,3.5"/><polygon points="5,33 5.8,35 7.9,35 6.2,36.2 6.8,38.2 5,37 3.2,38.2 3.8,36.2 2.1,35 4.2,35"/><polygon points="35,33 35.8,35 37.9,35 36.2,36.2 36.8,38.2 35,37 33.2,38.2 33.8,36.2 32.1,35 34.2,35"/></svg>`;const ascendCrownSvg=`<svg viewBox="0 0 64 30" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="acg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe89c"/><stop offset="50%" stop-color="#fff8dc"/><stop offset="100%" stop-color="#f2b949"/></linearGradient></defs><path d="M6 25L12 9l12 9 8-14 8 14 12-9 6 16z" fill="url(#acg)" stroke="#5c3900" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="5" r="3" fill="#7cf7ff"/><circle cx="12" cy="8" r="2.2" fill="#ff73d0"/><circle cx="52" cy="8" r="2.2" fill="#7dff9b"/></svg>`;const ascendCrestSvg=`<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><path d="M26 2H8C4 2 2 4 2 8v18l4-4V9c0-2 1-3 3-3h13z" fill="#ffe48f" stroke="#5c3900" stroke-width="1.4"/><polygon points="8,8 10,12 14,14 10,16 8,20 6,16 2,14 6,12" fill="#fff9df"/></svg>`;function tile(id,p,attrs='',extra='',qty='',hidden=false,mod=0,showNew=false){const c=cards[id];if(hidden)return `<button class="tile back ${c&&(c.level>=10||c.isHero)?'back-l10':''} ${extra}" ${attrs} aria-label="Face-down card"></button>`;const isAsc=Boolean(c.isHero&&c.level===11);const tier=(c.isHero||c.level>=10)?'tier-4':c.level<=5?'tier-1':c.level<=7?'tier-2':'tier-3';const l10Marks=isAsc?`<span class="ascend-crown" aria-hidden="true">${ascendCrownSvg}</span><span class="ascend-crest tr" aria-hidden="true">${ascendCrestSvg}</span><span class="ascend-crest bl" aria-hidden="true">${ascendCrestSvg}</span><span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.level===10?`<span class="l10-corner tl" aria-hidden="true">${phSunStars}</span><span class="l10-corner br" aria-hidden="true">${phSunStars}</span>`:'';return `<button class="tile ${p?'red':'blue'} ${tier} ${isAsc?'ascended':''} ${extra}" ${attrs} title="${esc(c.name)}">${fallback(c)}${photoMarkup(c)}<span class="tint"></span>${l10Marks}<span class="rankcluster">${c.r.map(rankHtml).join('')}</span><span class="meta">${qty|| (mod?(mod>0?'+1':'−1'):'L'+c.level)}${c.element?elms[c.element]:''}</span>${showNew?'<span class="new-badge">NEW</span>':''}<span class="name">${esc(c.name)}</span></button>`}
+const phSunStars=`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fill="#FFD700"><circle cx="20" cy="20" r="6"/><path d="M20 4l2 8h-4zm0 32l2-8h-4zM4 20l8-2v4zm32 0l-8-2v4zM8.7 8.7l6.9 4.1-2.8 2.8zm22.6 22.6l-6.9-4.1 2.8-2.8zm0-22.6l-4.1 6.9-2.8-2.8zM8.7 31.3l4.1-6.9 2.8 2.8z"/><polygon points="20,1 21,3.5 23.5,3.5 21.5,5 22.2,7.3 20,5.9 17.8,7.3 18.5,5 16.5,3.5 19,3.5"/><polygon points="5,33 5.8,35 7.9,35 6.2,36.2 6.8,38.2 5,37 3.2,38.2 3.8,36.2 2.1,35 4.2,35"/><polygon points="35,33 35.8,35 37.9,35 36.2,36.2 36.8,38.2 35,37 33.2,38.2 33.8,36.2 32.1,35 34.2,35"/></svg>`;const ascendCrownSvg=`<svg viewBox="0 0 64 30" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="acg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe89c"/><stop offset="50%" stop-color="#fff8dc"/><stop offset="100%" stop-color="#f2b949"/></linearGradient></defs><path d="M6 25L12 9l12 9 8-14 8 14 12-9 6 16z" fill="url(#acg)" stroke="#5c3900" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="5" r="3" fill="#7cf7ff"/><circle cx="12" cy="8" r="2.2" fill="#ff73d0"/><circle cx="52" cy="8" r="2.2" fill="#7dff9b"/></svg>`;const ascendCrestSvg=`<svg viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><path d="M26 2H8C4 2 2 4 2 8v18l4-4V9c0-2 1-3 3-3h13z" fill="#ffe48f" stroke="#5c3900" stroke-width="1.4"/><polygon points="8,8 10,12 14,14 10,16 8,20 6,16 2,14 6,12" fill="#fff9df"/></svg>`;const tribalSvgs={
+  1:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="3.5" y="3.5" width="93" height="131" rx="2" fill="none" stroke="rgba(110,224,142,.74)" stroke-width="1.5"/><path d="M3.5 14 L10 7.5 L14 3.5 M86 3.5 L90 7.5 L96.5 14 M3.5 124 L10 130.5 L14 134.5 M86 134.5 L90 130.5 L96.5 124" fill="none" stroke="#8df0a9" stroke-width="1.4" stroke-linejoin="miter"/><path d="M6.5 18 L11 13.5 M89 13.5 L93.5 18 M6.5 120 L11 124.5 M89 124.5 L93.5 120" stroke="#6ee08e" stroke-width="1.1" opacity=".8"/><circle cx="7.5" cy="7.5" r="1.4" fill="#a8f7be"/><circle cx="92.5" cy="7.5" r="1.4" fill="#a8f7be"/><circle cx="7.5" cy="130.5" r="1.4" fill="#a8f7be"/><circle cx="92.5" cy="130.5" r="1.4" fill="#a8f7be"/></svg>`,
+  2:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="3" y="3" width="94" height="132" rx="2" fill="none" stroke="url(#trBlueG)" stroke-width="1.9"/><rect x="6.5" y="6.5" width="87" height="125" rx="1" fill="none" stroke="rgba(116,188,255,.4)" stroke-width="0.8"/><path d="M18 6.5 L22 3.2 L26 6.5 L30 3.2 L34 6.5 L38 3.2 L42 6.5 L46 3.2 L50 6.5 L54 3.2 L58 6.5 L62 3.2 L66 6.5 L70 3.2 L74 6.5 L78 3.2 L82 6.5" fill="none" stroke="#a6d8ff" stroke-width="1.1" stroke-linejoin="miter"/><path d="M18 131.5 L22 134.8 L26 131.5 L30 134.8 L34 131.5 L38 134.8 L42 131.5 L46 134.8 L50 131.5 L54 134.8 L58 131.5 L62 134.8 L66 131.5 L70 134.8 L74 131.5 L78 134.8 L82 131.5" fill="none" stroke="#a6d8ff" stroke-width="1.1" stroke-linejoin="miter"/><polygon points="8.5,3 14,8.5 8.5,14 3,8.5" fill="#173a63" stroke="#b5e0ff" stroke-width="1.2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#d9f0ff"/><polygon points="91.5,3 97,8.5 91.5,14 86,8.5" fill="#173a63" stroke="#b5e0ff" stroke-width="1.2"/><circle cx="91.5" cy="8.5" r="1.6" fill="#d9f0ff"/><polygon points="8.5,124 14,129.5 8.5,135 3,129.5" fill="#173a63" stroke="#b5e0ff" stroke-width="1.2"/><circle cx="8.5" cy="129.5" r="1.6" fill="#d9f0ff"/><polygon points="91.5,124 97,129.5 91.5,135 86,129.5" fill="#173a63" stroke="#b5e0ff" stroke-width="1.2"/><circle cx="91.5" cy="129.5" r="1.6" fill="#d9f0ff"/></svg>`,
+  3:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="2.8" y="2.8" width="94.4" height="132.4" rx="2.2" fill="none" stroke="url(#trPgG)" stroke-width="2.4"/><rect x="7" y="7" width="86" height="124" rx="1" fill="none" stroke="rgba(255,217,102,.52)" stroke-width="0.9"/><path d="M3 24 L6.8 27 L3 30 L6.8 33 L3 36 L6.8 39 L3 42 M3 96 L6.8 99 L3 102 L6.8 105 L3 108 L6.8 111 L3 114" fill="none" stroke="#ffd966" stroke-width="1.15" stroke-linejoin="miter"/><path d="M97 24 L93.2 27 L97 30 L93.2 33 L97 36 L93.2 39 L97 42 M97 96 L93.2 99 L97 102 L93.2 105 L97 108 L93.2 111 L97 114" fill="none" stroke="#ffd966" stroke-width="1.15" stroke-linejoin="miter"/><path d="M32 3 L38 6.8 L44 3 M56 3 L62 6.8 L68 3 M32 135 L38 131.2 L44 135 M56 135 L62 131.2 L68 135" fill="none" stroke="#d094ff" stroke-width="1.2"/><polygon points="50,1 55.5,5.2 50,9.4 44.5,5.2" fill="#7b3eb5" stroke="#ffd966" stroke-width="1.2"/><circle cx="50" cy="5.2" r="1.4" fill="#ffe68a"/><polygon points="50,128.6 55.5,132.8 50,137 44.5,132.8" fill="#7b3eb5" stroke="#ffd966" stroke-width="1.2"/><circle cx="50" cy="132.8" r="1.4" fill="#ffe68a"/><path d="M3 17 L9 17 L17 9 L17 3 M97 17 L91 17 L83 9 L83 3 M3 121 L9 121 L17 129 L17 135 M97 121 L91 121 L83 129 L83 135" fill="none" stroke="#ffd966" stroke-width="1.5"/><polygon points="8,4 12,8 8,12 4,8" fill="#ffd966"/><polygon points="92,4 96,8 92,12 88,8" fill="#ffd966"/><polygon points="8,126 12,130 8,134 4,130" fill="#ffd966"/><polygon points="92,126 96,130 92,134 88,130" fill="#ffd966"/></svg>`,
+  4:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="2.5" y="2.5" width="95" height="133" rx="2.4" fill="none" stroke="url(#trGoldG)" stroke-width="2.6"/><rect x="7.4" y="7.4" width="85.2" height="123.2" rx="1.2" fill="none" stroke="rgba(255,224,115,.72)" stroke-width="1"/><path d="M18 5 L22 2.5 L26 5 L22 7.5 Z M28 5 L32 2.5 L36 5 L32 7.5 Z M64 5 L68 2.5 L72 5 L68 7.5 Z M74 5 L78 2.5 L82 5 L78 7.5 Z" fill="rgba(255,215,0,.35)" stroke="#ffe57f" stroke-width="0.9"/><path d="M18 133 L22 130.5 L26 133 L22 135.5 Z M28 133 L32 130.5 L36 133 L32 135.5 Z M64 133 L68 130.5 L72 133 L68 135.5 Z M74 133 L78 130.5 L82 133 L78 135.5 Z" fill="rgba(255,215,0,.35)" stroke="#ffe57f" stroke-width="0.9"/><path d="M2.8 24 L7.2 28 L2.8 32 L7.2 36 L2.8 40 L7.2 44 L2.8 48 M2.8 90 L7.2 94 L2.8 98 L7.2 102 L2.8 106 L7.2 110 L2.8 114" fill="none" stroke="#ffd700" stroke-width="1.2" stroke-linejoin="miter"/><path d="M97.2 24 L92.8 28 L97.2 32 L92.8 36 L97.2 40 L92.8 44 L97.2 48 M97.2 90 L92.8 94 L97.2 98 L92.8 102 L97.2 106 L92.8 110 L97.2 114" fill="none" stroke="#ffd700" stroke-width="1.2" stroke-linejoin="miter"/><polygon points="5,62 8.5,69 5,76 1.5,69" fill="#fff0a6" stroke="#8a5a00" stroke-width="0.8"/><polygon points="95,62 98.5,69 95,76 91.5,69" fill="#fff0a6" stroke="#8a5a00" stroke-width="0.8"/><polygon points="50,0.8 58,5.2 50,9.6 42,5.2" fill="#8a5a00" stroke="#fff2ad" stroke-width="1.2"/><polygon points="50,2.8 53.6,5.2 50,7.6 46.4,5.2" fill="#fff4bd"/><polygon points="50,128.4 58,132.8 50,137.2 42,132.8" fill="#8a5a00" stroke="#fff2ad" stroke-width="1.2"/><polygon points="50,130.4 53.6,132.8 50,135.2 46.4,132.8" fill="#fff4bd"/><path d="M2.5 19 L10 19 L19 10 L19 2.5 M97.5 19 L90 19 L81 10 L81 2.5 M2.5 119 L10 119 L19 128 L19 135.5 M97.5 119 L90 119 L81 128 L81 135.5" fill="none" stroke="#fff2ad" stroke-width="1.7"/><polygon points="8.5,3.5 13.5,8.5 8.5,13.5 3.5,8.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="8.5" cy="8.5" r="1.5" fill="#fff9d6"/><polygon points="91.5,3.5 96.5,8.5 91.5,13.5 86.5,8.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="91.5" cy="8.5" r="1.5" fill="#fff9d6"/><polygon points="8.5,124.5 13.5,129.5 8.5,134.5 3.5,129.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="8.5" cy="129.5" r="1.5" fill="#fff9d6"/><polygon points="91.5,124.5 96.5,129.5 91.5,134.5 86.5,129.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="91.5" cy="129.5" r="1.5" fill="#fff9d6"/></svg>`
+};
+function tribalBorderMarkup(c,isAsc){
+  if(isAsc)return '';
+  const t=(c.isHero||c.level>=10)?4:c.level<=5?1:c.level<=7?2:3;
+  return `${t===4?'<span class="tribal-shimmer" aria-hidden="true"></span>':''}<span class="tribal-frame" aria-hidden="true">${tribalSvgs[t]}</span>`;
+}
+function lvlPipsMarkup(c,isAsc){
+  if(isAsc)return '';
+  const lv=c.level;
+  if(lv>=10)return `<span class="lvl-pips t4" aria-hidden="true"><span class="lvl-star">✦</span></span>`;
+  const t=lv<=5?1:lv<=7?2:3;
+  const count=lv<=5?lv:lv<=7?(lv-5):(lv-7);
+  return `<span class="lvl-pips t${t}" aria-hidden="true">${'<span class="lvl-pip"></span>'.repeat(count)}</span>`;
+}
+function tile(id,p,attrs='',extra='',qty='',hidden=false,mod=0,showNew=false){const c=cards[id];if(hidden)return `<button class="tile back ${c&&(c.level>=10||c.isHero)?'back-l10':''} ${extra}" ${attrs} aria-label="Face-down card"></button>`;const isAsc=Boolean(c.isHero&&c.level===11);const tier=(c.isHero||c.level>=10)?'tier-4':c.level<=5?'tier-1':c.level<=7?'tier-2':'tier-3';const l10Marks=isAsc?`<span class="ascend-crown" aria-hidden="true">${ascendCrownSvg}</span><span class="ascend-crest tr" aria-hidden="true">${ascendCrestSvg}</span><span class="ascend-crest bl" aria-hidden="true">${ascendCrestSvg}</span><span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:'';return `<button class="tile ${p?'red':'blue'} ${tier} ${isAsc?'ascended':''} ${extra}" ${attrs} title="${esc(c.name)}">${fallback(c)}${photoMarkup(c)}<span class="tint"></span>${tribalBorderMarkup(c,isAsc)}${l10Marks}${lvlPipsMarkup(c,isAsc)}<span class="rankcluster">${c.r.map(rankHtml).join('')}</span><span class="meta">${qty|| (mod?(mod>0?'+1':'−1'):'L'+c.level)}${c.element?elms[c.element]:''}</span>${showNew?'<span class="new-badge">NEW</span>':''}<span class="name">${esc(c.name)}</span></button>`}
 function openCreditsDialog(){if(document.getElementById('credits-dialog'))return;const dlg=document.createElement('dialog');dlg.id='credits-dialog';dlg.setAttribute('aria-labelledby','credits-title');dlg.innerHTML=`<div class="sheet-head"><h2 id="credits-title">Card Gallery Credits</h2><button type="button" data-close-credits autofocus>Close</button></div><p class="muted">All 110 cards include bundled offline FF8-style anime artwork. Wikipedia links are provided for heritage reference.</p><div class="creditlist">${cards.map(c=>`<div><b>L${c.level} ${esc(c.name)}</b> · <a href="${article(c)}" target="_blank" rel="noopener">Wikipedia</a> · ${esc(photos.get(c.id)?.credit||'Offline FF8-style anime art')}</div>`).join('')}</div>`;dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('[data-close-credits]'))dlg.close()});dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal()}
 function score(p){return hands[p].filter(x=>x!==null).length+board.filter(x=>x&&x.owner===p).length}
 function stack(p){return `<div class="stackhand">${hands[p].map((id,i)=>{let hidden=stage==='deal'||(p===1&&!opts.open),attr=`style="--i:${i+p*2};--z:${i+1}" data-hand="${p},${i}"`;return id===null?`<button class="tile back used" ${attr} disabled></button>`:tile(id,p,attr,`${stage==='deal'?'deal':stage==='reveal'&&!hidden?'reveal':''} ${p===0&&i===sel?'selected':''}`,'',hidden)}).join('')}</div>`}
@@ -1619,11 +1686,11 @@ function renderCardsView(){
     const qty=profile.stock[c.id]||0,owned=qty>0,disc=isCardDiscovered(c.id);
     const isAsc=Boolean(c.isHero&&c.level===11);
     const tier=c.level<=5?'tier-1':c.level<=7?'tier-2':c.level<=9?'tier-3':'tier-4';
-    const l10=isAsc?`<span class="ascend-crown" aria-hidden="true">${ascendCrownSvg}</span><span class="ascend-crest tr" aria-hidden="true">${ascendCrestSvg}</span><span class="ascend-crest bl" aria-hidden="true">${ascendCrestSvg}</span><span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.level===10?`<span class="l10-corner tl" aria-hidden="true">${phSunStars}</span><span class="l10-corner br" aria-hidden="true">${phSunStars}</span>`:'';
+    const l10=isAsc?`<span class="ascend-crown" aria-hidden="true">${ascendCrownSvg}</span><span class="ascend-crest tr" aria-hidden="true">${ascendCrestSvg}</span><span class="ascend-crest bl" aria-hidden="true">${ascendCrestSvg}</span><span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:'';
     const isNew=owned&&Array.isArray(profile.newCards)&&profile.newCards.includes(c.id);
     const stateCls=owned?'':disc?'discovered-zero':'unowned';
     const stateLbl=owned?'':disc?' (0 owned, portrait unlocked)':' (unowned)';
-    return `<button type="button" class="tile blue ${tier} ${isAsc?'ascended':''} ${stateCls}" data-card-id="${c.id}" aria-label="${esc(c.name)}${stateLbl}">${photoMarkup(c)}<span class="tint"></span>${l10}<span class="rankcluster">${c.r.map(rankHtml).join('')}</span><span class="meta">×${qty}</span>${isNew?'<span class="new-badge">NEW</span>':''}<span class="name">${esc(c.name)}</span></button>`;
+    return `<button type="button" class="tile blue ${tier} ${isAsc?'ascended':''} ${stateCls}" data-card-id="${c.id}" aria-label="${esc(c.name)}${stateLbl}">${photoMarkup(c)}<span class="tint"></span>${tribalBorderMarkup(c,isAsc)}${l10}${lvlPipsMarkup(c,isAsc)}<span class="rankcluster">${c.r.map(rankHtml).join('')}</span><span class="meta">×${qty}</span>${isNew?'<span class="new-badge">NEW</span>':''}<span class="name">${esc(c.name)}</span></button>`;
   }).join('')||'<p class="empty-msg">No matching cards found.</p>';
 }
 function favTradeRule(){
@@ -2207,28 +2274,59 @@ function closeGuestDisclaimer(){
 function openGuestDisclaimer(){
   if(guestBackdrop)guestBackdrop.hidden=false;
 }
+let gatePollTimer=0,gateHideTimer=0;
 function hideStartupGate(){
   closeGuestDisclaimer();
-  if(startupGate)startupGate.hidden=true;
+  clearTimeout(gatePollTimer);
+  if(!startupGate||startupGate.hidden)return;
+  clearTimeout(gateHideTimer);
+  startupGate.classList.add('closing');
+  gateHideTimer=setTimeout(()=>{
+    startupGate.hidden=true;
+    startupGate.classList.remove('closing');
+  },200);
+}
+function renderGateFallbackBtn(){
+  if(!gateGisSlot)return;
+  gateGisSlot.dataset.gisState='';
+  gateGisSlot.innerHTML='<button type="button" class="gate-google-fallback" id="gate-google-fallback"><span style="display:inline-flex;width:18px;height:18px">'+googleLogoSvg+'</span><span>Sign in with Google</span></button>';
+  gateGisSlot.querySelector('#gate-google-fallback')?.addEventListener('click',()=>openGoogleAuthDialog());
 }
 function mountGateGooglePill(){
   if(!gateGisSlot)return;
+  clearTimeout(gatePollTimer);
   const cid=getGoogleClientId();
-  if(isGisOriginAllowed()&&window.google?.accounts?.id&&cid){
-    if(mountGisButton(gateGisSlot,gateStatus,()=>hideStartupGate(),false))return;
+  if(!isGisOriginAllowed()||!cid){
+    renderGateFallbackBtn();
+    return;
   }
-  gateGisSlot.innerHTML='<button type="button" class="gate-google-fallback" id="gate-google-fallback"><span style="display:inline-flex;width:18px;height:18px">'+googleLogoSvg+'</span><span>Sign in with Google</span></button>';
-  gateGisSlot.querySelector('#gate-google-fallback')?.addEventListener('click',()=>openGoogleAuthDialog());
-  if(isGisOriginAllowed()&&cid){
-    setTimeout(()=>{
-      if(startupGate&&!startupGate.hidden&&window.google?.accounts?.id){
-        mountGisButton(gateGisSlot,gateStatus,()=>hideStartupGate(),false);
-      }
-    },700);
+  if(window.google?.accounts?.id){
+    mountGisButton(gateGisSlot,gateStatus,()=>hideStartupGate(),false);
+    return;
   }
+  if(!gateGisSlot.querySelector('.gis-placeholder')){
+    gateGisSlot.dataset.gisState='';
+    gateGisSlot.innerHTML='<div class="gis-placeholder">Loading Google Sign-In…</div>';
+  }
+  let tries=0;
+  const waitGis=()=>{
+    if(!startupGate||startupGate.hidden)return;
+    if(window.google?.accounts?.id){
+      mountGisButton(gateGisSlot,gateStatus,()=>hideStartupGate(),false);
+      return;
+    }
+    if(++tries<24){
+      gatePollTimer=setTimeout(waitGis,150);
+    }else{
+      renderGateFallbackBtn();
+    }
+  };
+  gatePollTimer=setTimeout(waitGis,150);
 }
 function showStartupGate(){
   if(!startupGate)return;
+  clearTimeout(gateHideTimer);
+  startupGate.classList.remove('closing');
   if(gateStatus)gateStatus.textContent='';
   startupGate.hidden=false;
   mountGateGooglePill();
