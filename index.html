@@ -480,8 +480,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fb-cover::after{content:'✺';position:absolute;right:6%;bottom:-22%;font-size:clamp(110px,20vw,210px);color:#f5d48a18;pointer-events:none;line-height:1}
 .fb-identity{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:0 28px 14px;margin-top:-52px;position:relative;z-index:2;flex-wrap:wrap}
 .fb-id-left{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
-.fb-avatar{position:relative;width:132px;height:132px;border-radius:50%;border:5px solid #1c212b;box-shadow:0 0 0 2px #d7ba83,0 8px 24px #0009;background:linear-gradient(145deg,#2a394d,#141b25);display:grid;place-items:center;text-align:center;color:#d6cbb5;font-size:13px;font-weight:700;cursor:pointer;user-select:none;flex:none;overflow:visible}
-.fb-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.fb-avatar{position:relative;width:132px;height:132px;min-width:132px;min-height:132px;aspect-ratio:1/1;flex:none;border-radius:50%;border:5px solid #1c212b;box-shadow:0 0 0 2px #d7ba83,0 8px 24px #0009;background:linear-gradient(145deg,#2a394d,#141b25);display:grid;place-items:center;text-align:center;color:#d6cbb5;font-size:13px;font-weight:700;cursor:pointer;user-select:none;flex:none;overflow:visible}
+.fb-avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%;display:block}
 .fb-avatar .fb-avatar-cam{position:absolute;right:2px;bottom:2px;width:32px;height:32px;border-radius:50%;background:#1b2430;border:2px solid #e7c589;color:#ffe6b2;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px #000a;transition:transform .15s ease,background .15s ease}
 .fb-avatar:hover .fb-avatar-cam{transform:scale(1.08);background:#2c3b4f}
 .fb-avatar:focus-visible{outline:2px solid #ffdb93;outline-offset:3px}
@@ -530,7 +530,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   .card-wall{padding:10px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
   .fb-identity{padding:0 14px 12px;margin-top:-44px;justify-content:center;text-align:center}
   .fb-id-left{flex-direction:column;align-items:center;gap:8px}
-  .fb-avatar{width:108px;height:108px}
+  .fb-avatar{width:108px;height:108px;min-width:108px;min-height:108px}
   .fb-sub{justify-content:center}
   .fb-tabs{padding:0 10px;justify-content:center}
   .fb-body{grid-template-columns:1fr;padding:0 12px;margin:12px auto 24px}
