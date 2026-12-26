@@ -3,7 +3,7 @@
 /* Isla Triad Heritage Edition — Top-Aligned Centered & Scrollable UI */
 :root{color-scheme:dark;font-family:"Google Sans",Arial,sans-serif;--hdr-h:48px}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100dvh;height:auto;width:100%;overflow-x:hidden;overflow-y:auto;background:radial-gradient(ellipse at top,#392d20,#14110e 70%);color:#f8eed7;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1,"liga" 1}
+html,body{margin:0;min-height:100dvh;height:auto;width:100%;overflow-x:clip;overflow-y:auto;background:radial-gradient(ellipse at top,#392d20,#14110e 70%);color:#f8eed7;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1,"liga" 1}
 body,body *,body *::before,body *::after{font-family:"Google Sans",Arial,sans-serif !important}
 #game{min-height:calc(100dvh - var(--hdr-h,48px));height:auto;width:100%;max-width:none;margin:0;padding:clamp(10px,1.8vh,20px) clamp(14px,2.2vw,28px) clamp(20px,3vh,32px);background:linear-gradient(180deg,#302920,#1e1b18 78%);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;overflow-x:hidden;overflow-y:visible}
 h2{font-weight:700;font-size:clamp(18px,2.2vw,24px);margin:4px 0}
@@ -448,11 +448,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .nav-item:hover{background:#232b38;border-color:#8a785666}
 .nav-item.active{background:linear-gradient(135deg,#5a472c,#2c251d);border-color:#e7c589;color:#ffe6b2}
 .nav-item small{font-weight:600;color:#b8b09e;font-size:12px}
-.app-view{width:100%;min-height:calc(100dvh - var(--hdr-h,48px));height:auto;overflow-x:hidden;overflow-y:visible}
+.app-view{width:100%;min-height:calc(100dvh - var(--hdr-h,48px));height:auto;overflow-x:clip;overflow-y:visible}
 .app-view[hidden]{display:none}
 
 /* My Cards Full-Page Edge-to-Edge View */
-#view-cards{overflow-y:auto;background:linear-gradient(180deg,#251f18,#12100e 65%)}
+#view-cards{overflow:visible;background:linear-gradient(180deg,#251f18,#12100e 65%)}
 .cards-topbar{position:sticky;top:var(--hdr-h,48px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(21,18,15,.94);backdrop-filter:blur(8px);border-bottom:1px solid #8a6d3b55}
 .cards-counts{font-weight:700;color:#f4d69b;font-size:15px}
 .cards-counts small{font-weight:500;color:#bfc3c9;margin-left:8px}
