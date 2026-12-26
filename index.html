@@ -1001,12 +1001,20 @@ function resizeImageFileToDataUrl(file,maxSize=512){
     rd.readAsDataURL(file);
   });
 }
-async function applyGoogleAccount({name,email,picture,sub}){
+function freshProfileState(){
+  return {stock:starter(),wins:0,losses:0,draws:0,ruleCounts:{},skipTutorial:false,tutorialComplete:false};
+}
+async function applyGoogleAccount({name,email,picture,sub,resetProgress=false}){
   const prev=profile.account||{};
-  const lv=prev.level||1,xp=prev.xp||0;
-  const pic=upgradeGooglePicSize(picture||prev.picture||'');
+  const isDifferentUser=(sub&&prev.sub&&sub!==prev.sub)||(!sub&&email&&prev.email&&email.trim().toLowerCase()!==prev.email.trim().toLowerCase());
+  if(resetProgress||isDifferentUser){
+    profile=freshProfileState();
+  }
+  const curPrev=resetProgress||isDifferentUser?{}:prev;
+  const lv=curPrev.level||1,xp=curPrev.xp||0;
+  const pic=upgradeGooglePicSize(picture||curPrev.picture||'');
   const portraitUrl=await generateGeminiHeroPortrait(pic,name,lv);
-  profile.account={sub:sub||prev.sub||'',name:(name||'Player').trim()||'Player',email:(email||'').trim(),picture:pic,portraitUrl,level:lv,xp};
+  profile.account={sub:sub||curPrev.sub||'',name:(name||'Player').trim()||'Player',email:(email||'').trim(),picture:pic,portraitUrl,level:lv,xp};
   syncHeroCard();
   save();
   if(phase==='setup'||phase==='pick')render();
@@ -1122,7 +1130,7 @@ function mountGisButton(slot,statusEl,onSuccess,allowPrompt=false){
           return;
         }
         if(statusEl)statusEl.textContent='Gemini is scanning your Google profile photo and painting your Level 10–style portrait…';
-        await applyGoogleAccount({name:payload.name,email:payload.email,picture:payload.picture,sub:payload.sub});
+        await applyGoogleAccount({name:payload.name,email:payload.email,picture:payload.picture,sub:payload.sub,resetProgress:true});
         onSuccess();
       }
     });
@@ -1164,8 +1172,11 @@ function openGoogleAuthDialog(){
   });
   urlIn.addEventListener('change',()=>{if(urlIn.value.trim())pickedDataUrl=''});
   const doSignOut=()=>{
+    clearTimeout(cloudSaveTimer);
     setGoogleIdToken('');cloudSyncState='';
-    delete profile.account;syncHeroCard();save(true);closeDlg();render();
+    profile=freshProfileState();
+    try{localStorage.removeItem(saveKey)}catch{}
+    syncHeroCard();save(true);closeDlg();render();
     if(activeView==='stats')renderStatsView();
     if(activeView==='cards')renderCardsView();
     if(typeof showStartupGate==='function')showStartupGate();
