@@ -102,14 +102,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @keyframes tribalGoldSweep{0%{transform:translateX(-140%) skewX(-24deg);opacity:0}20%,50%{opacity:.38}70%,100%{transform:translateX(220%) skewX(-24deg);opacity:0}}
 .tribal-shimmer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
 .tribal-shimmer::after{content:'';position:absolute;top:0;bottom:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,232,140,.42),transparent);animation:tribalGoldSweep 4.4s ease-in-out infinite}
-.lvl-pips{position:absolute;left:7%;bottom:6%;z-index:7;display:inline-flex;align-items:center;gap:clamp(3px,.55vw,5px);opacity:.8;pointer-events:none;filter:drop-shadow(0 1px 2px #000d)}
-.pickerOverlay .tile .lvl-pips,.card-wall .tile .lvl-pips{bottom:22%}
-.lvl-pip{width:clamp(4px,.75vw,6.5px);height:clamp(4px,.75vw,6.5px);transform:rotate(45deg);display:inline-block;flex:none}
-.lvl-pips.t1 .lvl-pip{background:#8df0a9;border:1px solid #164726;box-shadow:0 0 4px rgba(110,224,142,.75)}
-.lvl-pips.t2 .lvl-pip{background:#a6d8ff;border:1px solid #16447a;box-shadow:0 0 4px rgba(116,188,255,.8)}
-.lvl-pips.t3 .lvl-pip{background:linear-gradient(135deg,#c98aff,#ffd966);border:1px solid #4d1f7a;box-shadow:0 0 4px rgba(255,217,102,.8)}
-.lvl-pips.t4{line-height:1}
-.lvl-pips.t4 .lvl-star{font-size:clamp(8px,1.2vw,11px);line-height:1;color:#fff0a6;text-shadow:0 0 5px rgba(255,215,0,.9),0 1px 1px #4d2e00}
+.lvl-pips{position:absolute;left:5%;bottom:5%;z-index:7;max-width:86%;display:inline-flex;align-items:center;opacity:.8;pointer-events:none;filter:drop-shadow(0 1.5px 2.5px rgba(0,0,0,.92))}
+.pickerOverlay .tile .lvl-pips,.card-wall .tile .lvl-pips{bottom:20%}
+.lvl-pips svg{display:block;height:clamp(17px,2.7vw,26px);width:auto;max-width:100%;overflow:visible}
+.lvl-pips.hero-pips svg{height:clamp(20px,3vw,29px)}
+.lvl-pips.asc-pips svg{height:clamp(22px,3.2vw,32px)}
+.lvl-pips.asc-pips{opacity:.94;filter:drop-shadow(0 0 5px rgba(255,220,100,.95)) drop-shadow(0 1.5px 2px rgba(0,0,0,.95))}
+.lvl-pips.t1 svg{filter:drop-shadow(0 0 3px rgba(88,224,137,.65))}
+.lvl-pips.t2 svg{filter:drop-shadow(0 0 3px rgba(105,184,255,.7))}
+.lvl-pips.t3 svg{filter:drop-shadow(0 0 3.5px rgba(255,217,102,.72))}
+.lvl-pips.t4 svg{filter:drop-shadow(0 0 4.5px rgba(255,215,0,.88))}
+.lvl-pips.hero-pips svg{filter:drop-shadow(0 0 4px rgba(124,247,255,.72)) drop-shadow(0 0 2px rgba(255,215,102,.85))}
 .l10-corner{position:absolute;width:clamp(14px,22%,24px);height:clamp(14px,22%,24px);pointer-events:none;z-index:6;filter:drop-shadow(0 1px 2px #000c)}
 .l10-corner.tl{top:4px;left:4px}
 .l10-corner.br{bottom:4px;right:4px}
@@ -427,13 +430,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .levelup-btn{display:inline-block;min-width:168px;padding:11px 28px;border-radius:999px;font-size:15px;font-weight:800}
 /* Rainbow Road Rank S & Majestic Ascended Level 11 Portrait Borders */
 @keyframes rainbowRoad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes ascendAura{0%,100%{box-shadow:0 0 0 2px #fff2b2,0 0 14px rgba(255,215,90,.85),0 0 26px rgba(138,77,255,.55),0 6px 14px rgba(0,0,0,.75)}50%{box-shadow:0 0 0 2px #7cf7ff,0 0 18px rgba(255,110,210,.9),0 0 32px rgba(255,220,90,.7),0 6px 14px rgba(0,0,0,.75)}}
+@keyframes ascendAura{0%,100%{box-shadow:0 0 0 2.5px #fff4b8,0 0 16px rgba(255,215,72,.95),0 0 30px rgba(124,247,255,.62),0 0 42px rgba(155,77,255,.45),0 8px 18px rgba(0,0,0,.82)}50%{box-shadow:0 0 0 2.5px #8cfaff,0 0 22px rgba(255,224,102,1),0 0 36px rgba(255,106,213,.85),0 0 48px rgba(80,220,255,.55),0 8px 18px rgba(0,0,0,.82)}}
 @keyframes ascendSheen{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@keyframes ascendFramePulse{0%,100%{filter:drop-shadow(0 0 3px rgba(255,224,102,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.95))}50%{filter:drop-shadow(0 0 6px rgba(124,247,255,.95)) drop-shadow(0 0 4px rgba(255,215,90,.95))}}
 .rank-s{display:inline-block;font-weight:900;background:linear-gradient(115deg,#ff3b3b,#ff9f1c,#ffe600,#2ef27b,#00d4ff,#8a4dff,#ff3ec8,#ff3b3b);background-size:280% 280%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:0px transparent;animation:rainbowRoad 2.2s linear infinite;filter:drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 5px rgba(255,235,130,.95)) drop-shadow(0 0 10px rgba(0,212,255,.75));transform:scale(1.16)}
-.tile.ascended{border:2.5px solid #ffe48f!important;animation:ascendAura 3.4s ease-in-out infinite;overflow:hidden}
-.tile.ascended::before{content:"";position:absolute;inset:-45%;z-index:4;pointer-events:none;background:conic-gradient(from 0deg,rgba(255,224,115,.28),rgba(255,95,205,.18),rgba(0,224,255,.22),rgba(110,255,160,.18),rgba(255,224,115,.28));animation:ascendSheen 8s linear infinite;mix-blend-mode:screen}
-.tile.ascended::after{inset:3px;border:1.5px solid rgba(255,236,158,.88)!important;box-shadow:inset 0 0 0 1px rgba(120,235,255,.45),inset 0 0 14px rgba(255,215,90,.42)!important;border-radius:3px;z-index:5}
-.ascend-crown{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:clamp(18px,26%,34px);height:clamp(10px,13%,18px);z-index:6;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(255,215,90,.9))}
+.tile.ascended{border:2.5px solid #ffe996!important;animation:ascendAura 3s ease-in-out infinite;overflow:hidden}
+.tile.ascended::before{content:"";position:absolute;inset:-45%;z-index:4;pointer-events:none;background:conic-gradient(from 0deg,rgba(255,228,115,.34),rgba(255,95,205,.22),rgba(0,234,255,.28),rgba(110,255,170,.22),rgba(255,228,115,.34));animation:ascendSheen 6.5s linear infinite;mix-blend-mode:screen}
+.tile.ascended::after{display:none!important}
+.tribal-frame.ascend-frame{z-index:6;animation:ascendFramePulse 3s ease-in-out infinite}
+body.low-quality .tribal-frame.ascend-frame{animation:none!important;filter:none!important}
+.ascend-crown{position:absolute;top:1px;left:50%;transform:translateX(-50%);width:clamp(22px,31%,40px);height:clamp(12px,15%,21px);z-index:7;pointer-events:none;filter:drop-shadow(0 1.5px 3px rgba(0,0,0,.98)) drop-shadow(0 0 7px rgba(255,220,90,.95))}
 .ascend-crest{position:absolute;width:clamp(12px,17%,22px);height:clamp(12px,17%,22px);z-index:6;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9)) drop-shadow(0 0 4px rgba(255,220,110,.8))}
 .ascend-crest.tr{top:3px;right:3px}
 .ascend-crest.bl{bottom:3px;left:3px;transform:scale(-1,-1)}
@@ -945,7 +951,7 @@ body.low-quality .app-header,body.low-quality .drawer-backdrop,body.low-quality 
   .tribal-back-btn{padding:4px 6px!important}
   #view-cards .cards-topbar{padding-left:62px}
 }
-</style></head><body><svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true"><defs><linearGradient id="trBlueG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bfe3ff"/><stop offset="50%" stop-color="#69b6ff"/><stop offset="100%" stop-color="#a8d8ff"/></linearGradient><linearGradient id="trPgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a55ee0"/><stop offset="32%" stop-color="#ffd966"/><stop offset="66%" stop-color="#7b3eb5"/><stop offset="100%" stop-color="#ffd966"/></linearGradient><linearGradient id="trGoldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#ffd700"/><stop offset="70%" stop-color="#c98e10"/><stop offset="100%" stop-color="#fff2ad"/></linearGradient></defs></svg><div class="startup-gate" id="startup-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+</style></head><body><svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true"><defs><linearGradient id="trBlueG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bfe3ff"/><stop offset="50%" stop-color="#69b6ff"/><stop offset="100%" stop-color="#a8d8ff"/></linearGradient><linearGradient id="trPgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a55ee0"/><stop offset="32%" stop-color="#ffd966"/><stop offset="66%" stop-color="#7b3eb5"/><stop offset="100%" stop-color="#ffd966"/></linearGradient><linearGradient id="trGoldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="35%" stop-color="#ffd700"/><stop offset="70%" stop-color="#c98e10"/><stop offset="100%" stop-color="#fff2ad"/></linearGradient><linearGradient id="pipT1G" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c8ffd8"/><stop offset="48%" stop-color="#58e089"/><stop offset="100%" stop-color="#198a47"/></linearGradient><linearGradient id="pipT2G" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dff2ff"/><stop offset="48%" stop-color="#69b8ff"/><stop offset="100%" stop-color="#1e62bd"/></linearGradient><linearGradient id="pipT3G" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe88a"/><stop offset="48%" stop-color="#c37dff"/><stop offset="100%" stop-color="#6926a8"/></linearGradient><linearGradient id="pipT4G" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff9cc"/><stop offset="45%" stop-color="#ffd700"/><stop offset="100%" stop-color="#b87200"/></linearGradient><linearGradient id="pipHeroG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffbe0"/><stop offset="35%" stop-color="#ffd766"/><stop offset="72%" stop-color="#5ce8ff"/><stop offset="100%" stop-color="#d49317"/></linearGradient><linearGradient id="ascGoldG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff9cc"/><stop offset="28%" stop-color="#ffd84d"/><stop offset="56%" stop-color="#c97d08"/><stop offset="82%" stop-color="#ffe98a"/><stop offset="100%" stop-color="#fff6bd"/></linearGradient><linearGradient id="ascPrismG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7cf7ff"/><stop offset="33%" stop-color="#ffe680"/><stop offset="66%" stop-color="#ff7ae0"/><stop offset="100%" stop-color="#6bffa8"/></linearGradient></defs></svg><div class="startup-gate" id="startup-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate-shell">
     <section class="gate-hero" aria-label="About Isla Triad">
       <div class="gate-brand-row">
@@ -1749,18 +1755,43 @@ const phSunStars=`<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" fi
   3:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="2.8" y="2.8" width="94.4" height="132.4" rx="2.2" fill="none" stroke="url(#trPgG)" stroke-width="2.4"/><rect x="7" y="7" width="86" height="124" rx="1" fill="none" stroke="rgba(255,217,102,.52)" stroke-width="0.9"/><path d="M3 24 L6.8 27 L3 30 L6.8 33 L3 36 L6.8 39 L3 42 M3 96 L6.8 99 L3 102 L6.8 105 L3 108 L6.8 111 L3 114" fill="none" stroke="#ffd966" stroke-width="1.15" stroke-linejoin="miter"/><path d="M97 24 L93.2 27 L97 30 L93.2 33 L97 36 L93.2 39 L97 42 M97 96 L93.2 99 L97 102 L93.2 105 L97 108 L93.2 111 L97 114" fill="none" stroke="#ffd966" stroke-width="1.15" stroke-linejoin="miter"/><path d="M32 3 L38 6.8 L44 3 M56 3 L62 6.8 L68 3 M32 135 L38 131.2 L44 135 M56 135 L62 131.2 L68 135" fill="none" stroke="#d094ff" stroke-width="1.2"/><polygon points="50,1 55.5,5.2 50,9.4 44.5,5.2" fill="#7b3eb5" stroke="#ffd966" stroke-width="1.2"/><circle cx="50" cy="5.2" r="1.4" fill="#ffe68a"/><polygon points="50,128.6 55.5,132.8 50,137 44.5,132.8" fill="#7b3eb5" stroke="#ffd966" stroke-width="1.2"/><circle cx="50" cy="132.8" r="1.4" fill="#ffe68a"/><path d="M3 17 L9 17 L17 9 L17 3 M97 17 L91 17 L83 9 L83 3 M3 121 L9 121 L17 129 L17 135 M97 121 L91 121 L83 129 L83 135" fill="none" stroke="#ffd966" stroke-width="1.5"/><polygon points="8,4 12,8 8,12 4,8" fill="#ffd966"/><polygon points="92,4 96,8 92,12 88,8" fill="#ffd966"/><polygon points="8,126 12,130 8,134 4,130" fill="#ffd966"/><polygon points="92,126 96,130 92,134 88,130" fill="#ffd966"/></svg>`,
   4:`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="2.5" y="2.5" width="95" height="133" rx="2.4" fill="none" stroke="url(#trGoldG)" stroke-width="2.6"/><rect x="7.4" y="7.4" width="85.2" height="123.2" rx="1.2" fill="none" stroke="rgba(255,224,115,.72)" stroke-width="1"/><path d="M18 5 L22 2.5 L26 5 L22 7.5 Z M28 5 L32 2.5 L36 5 L32 7.5 Z M64 5 L68 2.5 L72 5 L68 7.5 Z M74 5 L78 2.5 L82 5 L78 7.5 Z" fill="rgba(255,215,0,.35)" stroke="#ffe57f" stroke-width="0.9"/><path d="M18 133 L22 130.5 L26 133 L22 135.5 Z M28 133 L32 130.5 L36 133 L32 135.5 Z M64 133 L68 130.5 L72 133 L68 135.5 Z M74 133 L78 130.5 L82 133 L78 135.5 Z" fill="rgba(255,215,0,.35)" stroke="#ffe57f" stroke-width="0.9"/><path d="M2.8 24 L7.2 28 L2.8 32 L7.2 36 L2.8 40 L7.2 44 L2.8 48 M2.8 90 L7.2 94 L2.8 98 L7.2 102 L2.8 106 L7.2 110 L2.8 114" fill="none" stroke="#ffd700" stroke-width="1.2" stroke-linejoin="miter"/><path d="M97.2 24 L92.8 28 L97.2 32 L92.8 36 L97.2 40 L92.8 44 L97.2 48 M97.2 90 L92.8 94 L97.2 98 L92.8 102 L97.2 106 L92.8 110 L97.2 114" fill="none" stroke="#ffd700" stroke-width="1.2" stroke-linejoin="miter"/><polygon points="5,62 8.5,69 5,76 1.5,69" fill="#fff0a6" stroke="#8a5a00" stroke-width="0.8"/><polygon points="95,62 98.5,69 95,76 91.5,69" fill="#fff0a6" stroke="#8a5a00" stroke-width="0.8"/><polygon points="50,0.8 58,5.2 50,9.6 42,5.2" fill="#8a5a00" stroke="#fff2ad" stroke-width="1.2"/><polygon points="50,2.8 53.6,5.2 50,7.6 46.4,5.2" fill="#fff4bd"/><polygon points="50,128.4 58,132.8 50,137.2 42,132.8" fill="#8a5a00" stroke="#fff2ad" stroke-width="1.2"/><polygon points="50,130.4 53.6,132.8 50,135.2 46.4,132.8" fill="#fff4bd"/><path d="M2.5 19 L10 19 L19 10 L19 2.5 M97.5 19 L90 19 L81 10 L81 2.5 M2.5 119 L10 119 L19 128 L19 135.5 M97.5 119 L90 119 L81 128 L81 135.5" fill="none" stroke="#fff2ad" stroke-width="1.7"/><polygon points="8.5,3.5 13.5,8.5 8.5,13.5 3.5,8.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="8.5" cy="8.5" r="1.5" fill="#fff9d6"/><polygon points="91.5,3.5 96.5,8.5 91.5,13.5 86.5,8.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="91.5" cy="8.5" r="1.5" fill="#fff9d6"/><polygon points="8.5,124.5 13.5,129.5 8.5,134.5 3.5,129.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="8.5" cy="129.5" r="1.5" fill="#fff9d6"/><polygon points="91.5,124.5 96.5,129.5 91.5,134.5 86.5,129.5" fill="#ffd700" stroke="#6b4200" stroke-width="0.9"/><circle cx="91.5" cy="129.5" r="1.5" fill="#fff9d6"/></svg>`
 };
+const ascendFrameSvg=`<svg viewBox="0 0 100 138" preserveAspectRatio="none"><rect x="1.8" y="1.8" width="96.4" height="134.4" rx="3" fill="none" stroke="url(#ascGoldG)" stroke-width="3.2"/><rect x="5.4" y="5.4" width="89.2" height="127.2" rx="1.6" fill="none" stroke="url(#ascPrismG)" stroke-width="1.35"/><rect x="8.2" y="8.2" width="83.6" height="121.6" rx="1" fill="none" stroke="rgba(255,244,184,.58)" stroke-width="0.75"/><path d="M1.8 24 L6.8 29 L1.8 34 L6.8 39 L1.8 44 L6.8 49 L1.8 54 M1.8 84 L6.8 89 L1.8 94 L6.8 99 L1.8 104 L6.8 109 L1.8 114" fill="none" stroke="url(#ascGoldG)" stroke-width="1.5" stroke-linejoin="miter"/><path d="M98.2 24 L93.2 29 L98.2 34 L93.2 39 L98.2 44 L93.2 49 L98.2 54 M98.2 84 L93.2 89 L98.2 94 L93.2 99 L98.2 104 L93.2 109 L98.2 114" fill="none" stroke="url(#ascGoldG)" stroke-width="1.5" stroke-linejoin="miter"/><path d="M1.5 22 L11 22 L22 11 L22 1.5 L15 1.5 L15 7.5 L7.5 15 L1.5 15 Z" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><path d="M98.5 22 L89 22 L78 11 L78 1.5 L85 1.5 L85 7.5 L92.5 15 L98.5 15 Z" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><path d="M1.5 116 L11 116 L22 127 L22 136.5 L15 136.5 L15 130.5 L7.5 123 L1.5 123 Z" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><path d="M98.5 116 L89 116 L78 127 L78 136.5 L85 136.5 L85 130.5 L92.5 123 L98.5 123 Z" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><polygon points="7,7 12.5,9.5 9.5,12.5" fill="#7cf7ff"/><polygon points="93,7 87.5,9.5 90.5,12.5" fill="#ff7ae0"/><polygon points="7,131 12.5,128.5 9.5,125.5" fill="#6bffa8"/><polygon points="5,58 10.5,69 5,80 0.8,69" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><polygon points="5,64 7.6,69 5,74 2.8,69" fill="#7cf7ff"/><polygon points="95,58 99.2,69 95,80 89.5,69" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="0.9"/><polygon points="95,64 97.2,69 95,74 92.4,69" fill="#7cf7ff"/><polygon points="50,126.5 60,132.5 50,137.2 40,132.5" fill="url(#ascGoldG)" stroke="#4d2c00" stroke-width="1"/><polygon points="50,129.2 54.5,132.5 50,135.2 45.5,132.5" fill="#7cf7ff"/><path d="M26 4.5 L32 1.8 L38 4.5 L32 7.2 Z M62 4.5 L68 1.8 L74 4.5 L68 7.2 Z M26 133.5 L32 130.8 L38 133.5 L32 136.2 Z M62 133.5 L68 130.8 L74 133.5 L68 136.2 Z" fill="url(#ascPrismG)" stroke="#4d2c00" stroke-width="0.7"/></svg>`;
+const PIP_TRIBAL_PATH='M 30 5 C 31 20, 22 31, 11 36 L 17 41 L 5 35 C 12 58, 28 69, 53 74 L 61 83 L 58 75 C 72 80, 83 87, 94 95 C 81 79, 75 62, 76 44 L 84 37 C 64 31, 47 21, 30 5 Z';
+const PIP_HERO_PATH='M 42 4 C 46 21, 56 30, 74 34 L 63 43 L 78 48 C 60 56, 49 69, 42 96 C 35 69, 24 56, 6 48 L 21 43 L 10 34 C 28 30, 38 21, 42 4 Z';
+const PIP_HERO_CORE='M 42 26 L 54 46 L 42 70 L 30 46 Z';
 function tribalBorderMarkup(c,isAsc){
-  if(isAsc)return '';
+  if(isAsc)return `<span class="tribal-shimmer" aria-hidden="true"></span><span class="tribal-frame ascend-frame" aria-hidden="true">${ascendFrameSvg}</span>`;
   const t=(c.isHero||c.level>=10)?4:c.level<=5?1:c.level<=7?2:3;
   return `${t===4?'<span class="tribal-shimmer" aria-hidden="true"></span>':''}<span class="tribal-frame" aria-hidden="true">${tribalSvgs[t]}</span>`;
 }
 function lvlPipsMarkup(c,isAsc){
-  if(isAsc)return '';
   const lv=c.level;
-  if(lv>=10)return `<span class="lvl-pips t4" aria-hidden="true"><span class="lvl-star">✦</span></span>`;
-  const t=lv<=5?1:lv<=7?2:3;
-  const count=lv<=5?lv:lv<=7?(lv-5):(lv-7);
-  return `<span class="lvl-pips t${t}" aria-hidden="true">${'<span class="lvl-pip"></span>'.repeat(count)}</span>`;
+  if(isAsc){
+    return `<span class="lvl-pips hero-pips asc-pips" aria-hidden="true"><svg viewBox="0 0 112 100"><g transform="translate(14,0)"><path d="${PIP_HERO_PATH}" fill="url(#ascGoldG)" stroke="#3d2100" stroke-width="5.5" stroke-linejoin="round"/><path d="${PIP_HERO_CORE}" fill="url(#ascPrismG)" stroke="#fffbe0" stroke-width="2.5"/></g><path d="M 10 48 L 24 38 L 19 48 L 24 58 Z M 102 48 L 88 38 L 93 48 L 88 58 Z" fill="url(#ascGoldG)" stroke="#3d2100" stroke-width="3.5"/></svg></span>`;
+  }
+  const t=lv>=10?4:lv<=5?1:lv<=7?2:3;
+  const count=lv>=10?1:lv<=5?lv:lv<=7?(lv-5):(lv-7);
+  if(c.isHero){
+    const step=40,w=84+(count-1)*step;
+    const fill=t===1?'url(#pipT1G)':t===2?'url(#pipT2G)':t===3?'url(#pipT3G)':'url(#pipHeroG)';
+    const stroke=t===1?'#0e381d':t===2?'#0c2a52':t===3?'#30114d':'#4d2c00';
+    let shapes='';
+    for(let i=0;i<count;i++){
+      shapes+=`<g transform="translate(${i*step},0)"><path d="${PIP_HERO_PATH}" fill="${fill}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/><path d="${PIP_HERO_CORE}" fill="#fffbe0" fill-opacity=".85"/></g>`;
+    }
+    return `<span class="lvl-pips hero-pips t${t}" aria-hidden="true"><svg viewBox="0 0 ${w} 100">${shapes}</svg></span>`;
+  }
+  const step=46,w=98+(count-1)*step;
+  const fill=t===1?'url(#pipT1G)':t===2?'url(#pipT2G)':t===3?'url(#pipT3G)':'url(#pipT4G)';
+  const stroke=t===1?'#0b2e17':t===2?'#0b264a':t===3?'#2d0f4a':'#4a2a00';
+  let shapes='';
+  for(let i=0;i<count;i++){
+    shapes+=`<path d="${PIP_TRIBAL_PATH}" transform="translate(${i*step},0)" fill="${fill}" stroke="${stroke}" stroke-width="5.8" stroke-linejoin="round"/>`;
+  }
+  if(t===4){
+    shapes+=`<polygon points="48,38 53,46 61,51 53,56 48,64 43,56 35,51 43,46" fill="#fffde0" fill-opacity=".92"/>`;
+  }
+  return `<span class="lvl-pips t${t}" aria-hidden="true"><svg viewBox="0 0 ${w} 100">${shapes}</svg></span>`;
 }
 function tile(id,p,attrs='',extra='',qty='',hidden=false,mod=0,showNew=false){const c=cards[id];if(hidden)return `<button class="tile back ${c&&(c.level>=10||c.isHero)?'back-l10':''} ${extra}" ${attrs} aria-label="Face-down card"></button>`;const isAsc=Boolean(c.isHero&&c.level===11);const tier=(c.isHero||c.level>=10)?'tier-4':c.level<=5?'tier-1':c.level<=7?'tier-2':'tier-3';const l10Marks=isAsc?`<span class="ascend-crown" aria-hidden="true">${ascendCrownSvg}</span><span class="ascend-crest tr" aria-hidden="true">${ascendCrestSvg}</span><span class="ascend-crest bl" aria-hidden="true">${ascendCrestSvg}</span><span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:c.isHero?`<span class="l10-corner br hero-g-badge" aria-hidden="true">${googleLogoSvg}</span>`:'';return `<button class="tile ${p?'red':'blue'} ${tier} ${isAsc?'ascended':''} ${extra}" ${attrs} title="${esc(c.name)}">${fallback(c)}${photoMarkup(c)}<span class="tint"></span>${tribalBorderMarkup(c,isAsc)}${l10Marks}${lvlPipsMarkup(c,isAsc)}<span class="rankcluster">${c.r.map(rankHtml).join('')}</span><span class="meta">${qty|| (mod?(mod>0?'+1':'−1'):'L'+c.level)}${c.element?elms[c.element]:''}</span>${showNew?'<span class="new-badge">NEW</span>':''}<span class="name">${esc(c.name)}</span></button>`}
 function openCreditsDialog(){if(document.getElementById('credits-dialog'))return;const dlg=document.createElement('dialog');dlg.id='credits-dialog';dlg.setAttribute('aria-labelledby','credits-title');dlg.innerHTML=`<div class="sheet-head"><h2 id="credits-title">Card Gallery Credits</h2><button type="button" data-close-credits autofocus>Close</button></div><p class="muted">All 110 cards include bundled offline FF8-style anime artwork. Wikipedia links are provided for heritage reference.</p><div class="creditlist">${cards.map(c=>`<div><b>L${c.level} ${esc(c.name)}</b> · <a href="${article(c)}" target="_blank" rel="noopener">Wikipedia</a> · ${esc(photos.get(c.id)?.credit||'Offline FF8-style anime art')}</div>`).join('')}</div>`;dlg.addEventListener('click',ev=>{if(ev.target===dlg||ev.target.closest('[data-close-credits]'))dlg.close()});dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal()}
@@ -2242,7 +2273,7 @@ const bgm=(()=>{
   try{if(localStorage.getItem('isla-triad-bgm-muted')==='0')muted=false}catch{}
   const MASTER_BASE=0.18;
   let volPct=100;
-  try{const sv=Number(localStorage.getItem('isla-triad-bgm-vol'));if(Number.isFinite(sv)&&sv>=0&&sv<=100)volPct=sv}catch{}
+  try{const raw=localStorage.getItem('isla-triad-bgm-vol');if(raw!==null&&raw!==''){const sv=Number(raw);if(Number.isFinite(sv)&&sv>=0&&sv<=100)volPct=sv}}catch{}
   const masterVol=()=>MASTER_BASE*(volPct/100);
   const midi=n=>440*Math.pow(2,(n-69)/12);
   const ensureBus=()=>{
@@ -2512,7 +2543,7 @@ const sfx=(()=>{
   try{if(localStorage.getItem('isla-triad-sfx-muted-v2')==='1')muted=true}catch{}
   const SFX_BASE=0.34;
   let volPct=100;
-  try{const sv=Number(localStorage.getItem('isla-triad-sfx-vol'));if(Number.isFinite(sv)&&sv>=0&&sv<=100)volPct=sv}catch{}
+  try{const raw=localStorage.getItem('isla-triad-sfx-vol');if(raw!==null&&raw!==''){const sv=Number(raw);if(Number.isFinite(sv)&&sv>=0&&sv<=100)volPct=sv}}catch{}
   const sfxVol=()=>SFX_BASE*(volPct/100);
   const ensureBus=()=>{
     if(muted)return null;
