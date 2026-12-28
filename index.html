@@ -1679,10 +1679,28 @@ function setGoogleIdToken(tok){
   googleIdToken=tok||'';
   try{if(googleIdToken)sessionStorage.setItem(TOKEN_KEY,googleIdToken);else sessionStorage.removeItem(TOKEN_KEY)}catch{}
 }
+const PENDING_SYNC_KEY='isla-triad-pending-sync';
+function isPendingCloudSync(){try{return localStorage.getItem(PENDING_SYNC_KEY)==='1'}catch{return false}}
+function setPendingCloudSync(v){try{if(v)localStorage.setItem(PENDING_SYNC_KEY,'1');else localStorage.removeItem(PENDING_SYNC_KEY)}catch{}}
 function updateCloudBadge(){
   const el=document.getElementById('stats-cloud-badge');
   if(!el)return;
-  el.textContent=cloudSyncState?'☁️ '+cloudSyncState:'';
+  const pending=isPendingCloudSync();
+  const label=cloudSyncState||(pending?'Offline — saved locally':'');
+  el.textContent=label?'☁️ '+label+(pending&&!/syncing/i.test(label)?' · Tap to Sync':''):'';
+  el.style.cursor=(pending||/error|offline|expired/i.test(label))?'pointer':'default';
+  el.title=(pending||/error|offline|expired/i.test(label))?'Click to retry cloud sync now':'Cloud sync status';
+  if(!el.dataset.syncBound){
+    el.dataset.syncBound='1';
+    el.addEventListener('click',()=>{
+      if(!profile.account)return;
+      if(!googleIdToken||/expired/i.test(cloudSyncState)){
+        if(typeof openGoogleLoginModal==='function')openGoogleLoginModal();
+        return;
+      }
+      pushProfileToCloud();
+    });
+  }
 }
 function compressDataUrl(dataUrl,maxDim=380,quality=0.84){
   return new Promise(resolve=>{
@@ -1717,7 +1735,33 @@ async function pullProfileFromCloud(tok=googleIdToken){
       const s=data.profile;
       if(s.stock.length===110)s.stock.push(s.account?1:0);
       if(s.stock.length===cards.length&&s.stock.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=cap(i))){
+        const sameAcc=Boolean(profile.account&&s.account&&profile.account.sub&&profile.account.sub===s.account.sub);
+        const locMatches=(profile.wins||0)+(profile.losses||0)+(profile.draws||0);
+        const cldMatches=(s.wins||0)+(s.losses||0)+(s.draws||0);
+        const locUnique=Array.isArray(profile.discovered)?profile.discovered.length:0;
+        const cldUnique=Array.isArray(s.discovered)?s.discovered.length:0;
+        const localIsAhead=sameAcc&&(isPendingCloudSync()||locMatches>cldMatches||(locMatches===cldMatches&&locUnique>cldUnique));
+        if(localIsAhead){
+          // Preserve newer unsynced local progress, union discovered/achievements, and push up to cloud
+          const mergedDisc=new Set([...(Array.isArray(s.discovered)?s.discovered:[]),...(Array.isArray(profile.discovered)?profile.discovered:[])]);
+          profile.discovered=[...mergedDisc];
+          const mergedAch=new Set([...(Array.isArray(s.unlockedAchievements)?s.unlockedAchievements:[]),...(Array.isArray(profile.unlockedAchievements)?profile.unlockedAchievements:[])]);
+          profile.unlockedAchievements=[...mergedAch];
+          profile.bestRankedStreak=Math.max(profile.bestRankedStreak||0,s.bestRankedStreak||0);
+          profile.normalMatches=Math.max(profile.normalMatches||0,s.normalMatches||0);
+          profile.allRuleWin=Boolean(profile.allRuleWin||s.allRuleWin);
+          profile.cleanSweep=Boolean(profile.cleanSweep||s.cleanSweep);
+          syncHeroCard();
+          if(typeof checkAchievements==='function')checkAchievements(false);
+          save(true);
+          if(phase==='setup'||phase==='pick')render();
+          if(activeView==='stats')renderStatsView();
+          if(activeView==='cards')renderCardsView();
+          await pushProfileToCloud();
+          return true;
+        }
         profile=s;
+        setPendingCloudSync(false);
         if(profile.skipTutorial){if(phase==='tutorial'){phase='setup';if(activeView==='game')switchView('stats')}}
         cloudSyncState='Synced to cloud';
         syncHeroCard();
@@ -1739,7 +1783,13 @@ async function pullProfileFromCloud(tok=googleIdToken){
 }
 async function pushProfileToCloud(){
   const url=getProfileSyncEndpoint();
-  if(!url||!googleIdToken||!profile.account||practiceProfile||typeof fetch!=='function')return;
+  if(!url||!profile.account||practiceProfile||typeof fetch!=='function')return false;
+  if(!googleIdToken){
+    setPendingCloudSync(true);
+    cloudSyncState='Session expired — sign in to sync';
+    updateCloudBadge();
+    return false;
+  }
   cloudSyncState='Syncing…';updateCloudBadge();
   try{
     const resp=await fetch(url,{
@@ -1747,19 +1797,43 @@ async function pushProfileToCloud(){
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+googleIdToken},
       body:JSON.stringify({profile})
     });
-    if(resp.status===401){cloudSyncState='Session expired — sign in again to sync';updateCloudBadge();return}
-    if(resp.status===503){cloudSyncState='Local save only (KV not bound yet)';updateCloudBadge();return}
-    cloudSyncState=resp.ok?'Synced to cloud':'Cloud sync error';
+    if(resp.status===401){setPendingCloudSync(true);cloudSyncState='Session expired — sign in to sync';updateCloudBadge();return false}
+    if(resp.status===503){cloudSyncState='Local save only (KV not bound yet)';updateCloudBadge();return false}
+    if(resp.ok){
+      setPendingCloudSync(false);
+      cloudSyncState='Synced to cloud';
+      updateCloudBadge();
+      return true;
+    }
+    setPendingCloudSync(true);
+    cloudSyncState='Cloud sync error';
     updateCloudBadge();
+    return false;
   }catch{
-    cloudSyncState='Offline — saved locally';updateCloudBadge();
+    setPendingCloudSync(true);
+    cloudSyncState='Offline — saved locally';
+    updateCloudBadge();
+    return false;
   }
 }
 function scheduleCloudSave(){
-  if(!googleIdToken||!profile.account||practiceProfile)return;
+  if(!profile.account||practiceProfile)return;
+  setPendingCloudSync(true);
+  if(!googleIdToken){cloudSyncState='Session expired — sign in to sync';updateCloudBadge();return}
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer=setTimeout(()=>{pushProfileToCloud()},500);
 }
+window.addEventListener('online',()=>{
+  if(profile.account&&!practiceProfile&&isPendingCloudSync()){
+    if(googleIdToken)pushProfileToCloud();
+    else{cloudSyncState='Back online — sign in to sync';updateCloudBadge();}
+  }
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&navigator.onLine&&profile.account&&!practiceProfile&&isPendingCloudSync()&&googleIdToken){
+    pushProfileToCloud();
+  }
+});
 function upgradeGooglePicSize(url){
   if(!url||typeof url!=='string')return '';
   return url.includes('googleusercontent.com')?url.replace(/=s\d+(-c)?$/,'=s512-c'):url;
@@ -2122,6 +2196,11 @@ function openGoogleAuthDialog(){
   const onSignedIn=()=>{closeDlg();if(typeof hideStartupGate==='function')hideStartupGate()};
   mountGisButton(slot,statusEl,onSignedIn,false);
   const doSignOut=()=>{
+    if(isPendingCloudSync()){
+      const ok=window.confirm('You have unsynced offline progress (recent cards or matches). Signing out now will erase it from this device. Try tapping "Sync Now" first—or click OK to sign out anyway.');
+      if(!ok)return;
+      setPendingCloudSync(false);
+    }
     clearTimeout(cloudSaveTimer);
     setGoogleIdToken('');cloudSyncState='';
     profile=freshProfileState();
