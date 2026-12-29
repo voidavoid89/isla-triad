@@ -2596,7 +2596,7 @@ function isGisOriginAllowed(){
   try{
     const o=location.origin;
     const h=location.hostname;
-    return o==='https://voidavoid89.github.io'||h==='localhost'||h==='127.0.0.1';
+    return o==='https://voidavoid89.github.io'||o==='https://isla-triad.vercel.app'||h==='localhost'||h==='127.0.0.1';
   }catch{return false}
 }
 function mountGisButton(slot,statusEl,onSuccess,allowPrompt=false){
