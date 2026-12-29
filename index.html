@@ -285,8 +285,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .tutguide strong{display:block;color:#ffda90;font-weight:700;font-size:15px;margin-bottom:2px}
 .tutguide small{display:block;color:#c4bcab;margin-top:3px;font-size:12px}
 .tutguide .feedback{color:#ffcc8c;font-weight:700}
-.tile.tut-target{outline:3px solid #ffda83!important;outline-offset:2px;z-index:35!important;box-shadow:0 0 16px #ffca6766!important}
-.cell.tut-target{outline:3px solid #ffda83!important;outline-offset:-3px;box-shadow:inset 0 0 25px #f5c36a88!important;animation:tutpulse 1.3s ease-in-out infinite}
+.tile.tut-target{outline:2.5px solid #ffffff!important;outline-offset:1px;z-index:45!important;box-shadow:0 0 10px 3px rgba(255,255,255,1),0 0 28px 9px rgba(255,255,255,.82),0 0 56px 18px rgba(215,238,255,.48)!important;animation:tutPureWhiteHalo 2s ease-in-out infinite!important;cursor:pointer!important}
+@keyframes tutPureWhiteHalo{0%,100%{box-shadow:0 0 8px 2px rgba(255,255,255,.96),0 0 24px 7px rgba(255,255,255,.74),0 0 48px 14px rgba(215,238,255,.38)}50%{box-shadow:0 0 12px 4px rgba(255,255,255,1),0 0 34px 12px rgba(255,255,255,.92),0 0 64px 22px rgba(220,242,255,.58)}}
+.cell.tut-target{outline:2.5px solid #ffffff!important;outline-offset:-3px;box-shadow:inset 0 0 26px rgba(255,255,255,.65),0 0 18px rgba(255,255,255,.55)!important;animation:tutpulse 1.3s ease-in-out infinite}
+.tut-float-guide{position:fixed;z-index:960;display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap;transition:opacity .18s ease}
+.tut-float-guide.dir-down{flex-direction:column;gap:5px}
+.tut-float-pill{background:linear-gradient(180deg,rgba(16,28,44,.97),rgba(9,16,28,.97));border:1.5px solid rgba(255,255,255,.92);border-radius:11px;padding:7px 12px;box-shadow:0 8px 24px rgba(0,0,0,.62),0 0 18px rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.01em;display:flex;align-items:center;gap:6px}
+.tut-float-pill .tut-kbd{display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:5px;background:#fff;color:#0d1826;font-size:11px;font-weight:900;box-shadow:0 2px 0 rgba(140,165,195,.95)}
+.tut-float-arrow{width:30px;height:30px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(255,255,255,.98));animation:tutArrowX .82s ease-in-out infinite}
+.tut-float-guide.dir-down .tut-float-arrow{animation:tutArrowY .82s ease-in-out infinite}
+@keyframes tutArrowX{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@keyframes tutArrowY{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
 .tut-target-label{display:block;color:#fff2cd;text-shadow:0 1px 3px #000;font-weight:700;text-align:center;font-size:11px;pointer-events:none}
 .skip-toggle{display:flex;align-items:center;gap:10px;margin:4px 0 0;padding:8px 10px;border:1px solid #a58a59;border-radius:7px;background:#121b25;color:#f6e8ca;font-weight:600;font-size:13.5px;cursor:pointer;text-align:left}
 .skip-toggle input{appearance:none;flex:none;width:40px;height:22px;margin:0;padding:0;border:1px solid #8d99a7;border-radius:30px;background:#46505c;position:relative;cursor:pointer}
@@ -2993,8 +3002,50 @@ function currentGuide(){return guided[Math.floor(board.filter(Boolean).length/2)
 function renderLesson(){const l=lessons[lesson];root.innerHTML=`<section class="tutpanel"><div class="eyebrow">FIRST MATCH TUTORIAL · ${lesson+1} / ${lessons.length}</div><div class="tutprogress" aria-hidden="true">${lessons.map((_,i)=>`<span class="${i<=lesson?'done':''}"></span>`).join('')}</div><h2>${l.title}</h2>${l.body}<label class="skip-toggle"><input type="checkbox" data-skip-tutorial ${skipChoice?'checked':''}><span>Skip tutorial <small>Go straight to the campaign.</small></span></label><div class="tutactions"><button data-act="lessonback" ${lesson===0?'disabled':''}>Back</button><button class="primary" data-act="lessonnext">${skipChoice?'Enter campaign →':lesson===lessons.length-1?'Start practice match →':'Next lesson →'}</button></div></section>`;root.querySelectorAll('.tutexample .tile').forEach(x=>{x.tabIndex=-1;x.setAttribute('aria-disabled','true')})}
 function beginPractice(){practiceProfile=profile;practiceOptions={opts:{...opts},myRule};profile={stock:starter(),wins:0,losses:0,draws:0};opts={open:true,same:false,plus:false,elemental:false};deck=[1,6,3,5,9];ai=[0,0,0,0,0];trade='One';myRule=aiRule='One';busy=false;start()}
 function completeTutorial(){bgm.play('island');profile=practiceProfile;practiceProfile=null;opts=practiceOptions.opts;myRule=practiceOptions.myRule;practiceOptions=null;profile.tutorialComplete=true;save();token++;phase='tutorialdone';busy=false;render()}
-function render(){syncChromeState();if(phase==='rewards'){renderRewards();return}if(phase==='tutorial'){renderLesson();return}if(phase==='tutorialdone'){root.innerHTML=`<section class="tutpanel center"><div class="eyebrow">TRAINING COMPLETE</div><h2>You're ready!</h2><p>You learned directional captures, card levels, match rules and trading. Your real collection and match statistics are unchanged.</p><p>Now choose your trade rule, select your five cards, and challenge the regular adaptive AI.</p><button class="primary advance" data-act="campaign">Enter campaign →</button></section>`;return}renderBase();if(!practiceProfile)return;const g=document.createElement('div');g.className='tutguide';g.setAttribute('role','status');let text='',heading='PRACTICE MATCH · OPEN / ONE';if(phase==='play'){if(stage){text='Watch the hands arrange and flip. Open means both hands are visible.'}else if(turn===1){text='The easy opponent is browsing its hand. Watch where its card lands.'}else if(busy){text='Watch the touching ranks and the card ownership change.'}else{let h=currentGuide();if(h){heading=`YOUR GUIDED TURN ${guided.indexOf(h)+1} / 4`;text=h.reason;let slot=hands[0].indexOf(h.id);if(sel!==slot){root.querySelector(`[data-hand="0,${slot}"]`)?.classList.add('tut-target')}else{let cell=root.querySelector(`[data-cell="${h.cell}"]`);if(cell){cell.classList.add('tut-target');cell.innerHTML='<span class="tut-target-label">PLACE HERE</span>'}}}}}else if(phase==='resultwait'){text='Count the blue and red cards, including your unplayed card. The result appears in one second.'}else if(phase==='trade'){heading='PRACTICE TRADE · ONE';text='You won! Under One, choose any one red card from the top row, then select Yes on the confirmation prompt. Watch it enlarge and fly to your side.'}else if(phase==='transferring'){heading='PRACTICE REWARD';text='The card changes ownership. In campaign matches the new card would be saved to your collection.'}g.innerHTML=`<strong>${heading}</strong><span>${text}</span><small>Practice only · collection and statistics protected</small><div class="feedback" aria-live="polite"></div>`;let anchor=root.querySelector('.status,.tradefield');if(anchor)anchor.before(g);else root.append(g)}
-root.addEventListener('click',e=>{const btn=e.target.closest('button'),act=btn?.dataset.act;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};if(['lessonback','lessonnext','campaign'].includes(act)){stop();if(act==='lessonback'){lesson=Math.max(0,lesson-1);render()}else if(act==='lessonnext'){if(skipChoice){profile.skipTutorial=true;syncHeaderStats();save();next()}else if(lesson<lessons.length-1){lesson++;render()}else beginPractice()}else next();return}if(!practiceProfile||phase!=='play'||busy||turn!==0)return;let h=currentGuide();if(!h)return;const cell=e.target.closest('[data-cell]'),hand=e.target.closest('[data-hand]'),slot=hands[0].indexOf(h.id);if((cell&&(Number(cell.dataset.cell)!==h.cell||sel!==slot))||(hand&&hand.dataset.hand!==`0,${slot}`)){stop();const f=root.querySelector('.tutguide .feedback');if(f)f.textContent=sel===slot?'Place the card on the highlighted square.':'Choose the highlighted card first.'}},true);
+function clearTutorialFloatGuide(){document.getElementById('tut-float-guide')?.remove();}
+function positionTutorialFloatGuide(el,cardEl){
+  if(!el||!cardEl||!cardEl.isConnected){clearTutorialFloatGuide();return;}
+  const r=cardEl.getBoundingClientRect();
+  if(r.width<=0||r.height<=0)return;
+  const mobile=isMobilePlay();
+  const isBottomRow=mobile&&window.innerHeight>=window.innerWidth;
+  el.classList.toggle('dir-down',isBottomRow);
+  const arrowSvg=isBottomRow
+    ?'<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M18 5V28M18 28L9 19M18 28L27 19" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    :'<svg viewBox="0 0 36 36" width="28" height="28" fill="none"><path d="M5 18H28M28 18L19 9M28 18L19 27" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const arrowBox=el.querySelector('.tut-float-arrow');
+  if(arrowBox)arrowBox.innerHTML=arrowSvg;
+  const gr=el.getBoundingClientRect();
+  if(isBottomRow){
+    const left=Math.max(8,Math.min(window.innerWidth-gr.width-8,r.left+r.width/2-gr.width/2));
+    const top=Math.max(8,r.top-gr.height-10);
+    el.style.left=left+'px';el.style.top=top+'px';
+  }else{
+    const left=Math.max(8,r.left-gr.width-12);
+    const top=Math.max(8,Math.min(window.innerHeight-gr.height-8,r.top+r.height/2-gr.height/2));
+    el.style.left=left+'px';el.style.top=top+'px';
+  }
+}
+function showTutorialFloatGuide(cardEl){
+  clearTutorialFloatGuide();
+  const el=document.createElement('div');
+  el.id='tut-float-guide';
+  el.className='tut-float-guide';
+  const mobile=isMobilePlay();
+  const labelHtml=mobile
+    ?'Tap this card'
+    :'Choose this card <span class="tut-kbd">Enter ↵</span>';
+  el.innerHTML=`<div class="tut-float-pill">${labelHtml}</div><div class="tut-float-arrow" aria-hidden="true"></div>`;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>positionTutorialFloatGuide(el,cardEl));
+}
+window.addEventListener('resize',()=>{
+  const fg=document.getElementById('tut-float-guide');
+  const tc=root.querySelector('.tile.tut-target');
+  if(fg&&tc)positionTutorialFloatGuide(fg,tc);
+});
+function render(){syncChromeState();if(phase==='rewards'){renderRewards();return}if(phase==='tutorial'){renderLesson();return}if(phase==='tutorialdone'){root.innerHTML=`<section class="tutpanel center"><div class="eyebrow">TRAINING COMPLETE</div><h2>You're ready!</h2><p>You learned directional captures, card levels, match rules and trading. Your real collection and match statistics are unchanged.</p><p>Now choose your trade rule, select your five cards, and challenge the regular adaptive AI.</p><button class="primary advance" data-act="campaign">Enter campaign →</button></section>`;return}renderBase();clearTutorialFloatGuide();if(!practiceProfile)return;const g=document.createElement('div');g.className='tutguide';g.setAttribute('role','status');let text='',heading='PRACTICE MATCH · OPEN / ONE';let floatCardEl=null;if(phase==='play'){if(stage){text='Watch the hands arrange and flip. Open means both hands are visible.'}else if(turn===1){text='The easy opponent is browsing its hand. Watch where its card lands.'}else if(busy){text='Watch the touching ranks and the card ownership change.'}else{let h=currentGuide();if(h){heading=`YOUR GUIDED TURN ${guided.indexOf(h)+1} / 4`;text=h.reason;let slot=hands[0].indexOf(h.id);if(!isMobilePlay()){kbMode='hand';kbHand=slot;floatCardEl=root.querySelector(`[data-hand="0,${slot}"]`);floatCardEl?.classList.add('tut-target');}else if(sel!==slot){floatCardEl=root.querySelector(`[data-hand="0,${slot}"]`);floatCardEl?.classList.add('tut-target');}else{let cell=root.querySelector(`[data-cell="${h.cell}"]`);if(cell){cell.classList.add('tut-target');cell.innerHTML='<span class="tut-target-label">PLACE HERE</span>'}}}}}else if(phase==='resultwait'){text='Count the blue and red cards, including your unplayed card. The result appears in one second.'}else if(phase==='trade'){heading='PRACTICE TRADE · ONE';text='You won! Under One, choose any one red card from the top row, then select Yes on the confirmation prompt. Watch it enlarge and fly to your side.'}else if(phase==='transferring'){heading='PRACTICE REWARD';text='The card changes ownership. In campaign matches the new card would be saved to your collection.'}g.innerHTML=`<strong>${heading}</strong><span>${text}</span><small>Practice only · collection and statistics protected</small><div class="feedback" aria-live="polite"></div>`;let anchor=root.querySelector('.status,.tradefield');if(anchor)anchor.before(g);else root.append(g);if(floatCardEl)showTutorialFloatGuide(floatCardEl);}
+root.addEventListener('click',e=>{const btn=e.target.closest('button'),act=btn?.dataset.act;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};if(['lessonback','lessonnext','campaign'].includes(act)){stop();if(act==='lessonback'){lesson=Math.max(0,lesson-1);render()}else if(act==='lessonnext'){if(skipChoice){profile.skipTutorial=true;syncHeaderStats();save();next()}else if(lesson<lessons.length-1){lesson++;render()}else beginPractice()}else next();return}if(!practiceProfile||phase!=='play'||busy||turn!==0)return;let h=currentGuide();if(!h)return;const cell=e.target.closest('[data-cell]'),hand=e.target.closest('[data-hand]'),slot=hands[0].indexOf(h.id);if(!isMobilePlay()){if(hand&&hand.dataset.hand===`0,${slot}`){stop();clearTutorialFloatGuide();sfx.click('select');kbHand=slot;place(h.cell,slot,0);return;}if(cell||hand){stop();const f=root.querySelector('.tutguide .feedback');if(f)f.textContent='Click the glowing card or press Enter to play it!';return;}return;}if((cell&&(Number(cell.dataset.cell)!==h.cell||sel!==slot))||(hand&&hand.dataset.hand!==`0,${slot}`)){stop();const f=root.querySelector('.tutguide .feedback');if(f)f.textContent=sel===slot?'Place the card on the highlighted square.':'Tap the glowing card first.'}},true);
 
 root.addEventListener('change',e=>{if(e.target.matches('[data-skip-tutorial]')){skipChoice=e.target.checked;const b=root.querySelector('[data-act="lessonnext"]');if(b)b.textContent=skipChoice?'Enter campaign →':lesson===lessons.length-1?'Start practice match →':'Next lesson →'}});
 
@@ -3064,10 +3115,15 @@ window.addEventListener('keydown',e=>{
     else if(isConfirm){
       if(practiceProfile){
         const h=currentGuide(),slot=h?hands[0].indexOf(h.id):-1;
-        if(h&&kbHand!==slot){
-          const f=root.querySelector('.tutguide .feedback');
-          if(f)f.textContent='Choose the highlighted card first.';
-          return;
+        if(h&&slot>=0){
+          if(!isMobilePlay()){
+            clearTutorialFloatGuide();sfx.click('select');kbHand=slot;place(h.cell,slot,0);return;
+          }
+          if(kbHand!==slot){
+            const f=root.querySelector('.tutguide .feedback');
+            if(f)f.textContent='Choose the glowing card first.';
+            return;
+          }
         }
       }
       sel=kbHand;kbMode='board';
