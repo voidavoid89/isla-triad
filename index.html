@@ -2133,8 +2133,10 @@ async function pushProfileToCloud(){
       updateCloudBadge();
       return true;
     }
+    let errReason='';
+    try{const ej=await resp.json();if(ej&&ej.error)errReason=String(ej.error);}catch{}
     setPendingCloudSync(true);
-    cloudSyncState='Cloud sync error';
+    cloudSyncState=errReason?('Cloud sync error: '+errReason):('Cloud sync error ('+resp.status+')');
     updateCloudBadge();
     return false;
   }catch{
@@ -2373,7 +2375,7 @@ function openAscendModal(){
   window.addEventListener('keydown',onKey,true);
   document.body.append(ov);
 }
-function awardRankedXp(result){
+function awardRankedXp(result,skipCloud=false){
   if(practiceProfile||!profile.account)return null;
   const isRanked=gameMode==='ranked';
   const acc=profile.account;
@@ -2401,7 +2403,7 @@ function awardRankedXp(result){
     acc.ascendNotified=true;
     pushNotification('ascend','✦ ASCEND READY! (Lv. 11) ✦','You reached Level 10 and played 500 Ranked games! Ascend now to unlock Level 11 and place Rainbow Rank S (11) on your chosen side.');
   }
-  save();
+  save(skipCloud);
   return{gain,mode:gameMode,oldLevel:oldLv,level:acc.level,leveledUp,maxed:acc.level>=10,ascended:Boolean(acc.ascended),oldRanks:HERO_RANKS[Math.min(10,oldLv)-1],newRanks};
 }
 function syncGoogleBtn(){
@@ -2523,20 +2525,31 @@ function openGoogleAuthDialog(){
   const closeDlg=()=>{try{dlg.close()}catch{}dlg.remove()};
   const onSignedIn=()=>{closeDlg();if(typeof hideStartupGate==='function')hideStartupGate()};
   mountGisButton(slot,statusEl,onSignedIn,false);
-  const doSignOut=()=>{
-    if(isPendingCloudSync()){
-      const ok=window.confirm('You have unsynced offline progress (recent cards or matches). Signing out now will erase it from this device. Try tapping "Sync Now" first—or click OK to sign out anyway.');
-      if(!ok)return;
-      setPendingCloudSync(false);
-    }
+  const finishSignOut=()=>{
+    setPendingCloudSync(false);
     clearTimeout(cloudSaveTimer);
     setGoogleIdToken('');cloudSyncState='';
     profile=freshProfileState();
-    try{localStorage.removeItem(saveKey)}catch{}
+    try{localStorage.removeItem(saveKey);localStorage.removeItem(ACTIVE_RANKED_KEY);}catch{}
     syncHeroCard();save(true);closeDlg();render();
     if(activeView==='stats')renderStatsView();
     if(activeView==='cards')renderCardsView();
     if(typeof showStartupGate==='function')showStartupGate();
+  };
+  const doSignOut=()=>{
+    if(isPendingCloudSync()){
+      statusEl.innerHTML='<div style="margin-top:8px;padding:10px;border-radius:10px;background:rgba(217,119,6,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;font-size:12px;line-height:1.45">'+
+        '<strong>Unsynced progress on this device.</strong><br>Signing out will clear local unsynced changes (your last cloud save stays safe).'+
+        '<div class="row" style="margin-top:8px;gap:6px"><button type="button" class="primary" id="auth-retry-sync">Retry Sync</button><button type="button" id="auth-force-signout" style="background:#7f1d1d;border-color:#ef4444;color:#fff">Sign Out Anyway</button></div></div>';
+      statusEl.querySelector('#auth-force-signout')?.addEventListener('click',finishSignOut);
+      statusEl.querySelector('#auth-retry-sync')?.addEventListener('click',async()=>{
+        statusEl.textContent='Syncing to cloud…';
+        const ok=await pushProfileToCloud();
+        statusEl.textContent=ok?'Synced to cloud! You can now sign out safely.':(cloudSyncState||'Sync failed — you can still tap Sign out again to sign out anyway.');
+      });
+      return;
+    }
+    finishSignOut();
   };
   dlg.querySelector('#auth-close-top')?.addEventListener('click',closeDlg);
   dlg.querySelector('#auth-signout-top')?.addEventListener('click',doSignOut);
@@ -2751,7 +2764,7 @@ function deckRow(p){let d=p?ai:deck;return `<div class="tradebar ${p?'redText':'
 function renderTrade(){root.innerHTML=`<div class="tradefield ${tradeIntro?'tradeintro':''}"><div class="trade-head-banner">${esc(statsResult)} · ${trade.toUpperCase()} TRADE</div>${deckRow(1)}<div class="tradecenter"><div class="stand" data-stand>CARD REVEAL</div><div class="tradeinfo" data-tradeinfo>${phase==='transferring'?'Transferring cards…':esc(message)}</div></div>${deckRow(0)}</div><div class="tradecontrols">${phase==='trade'?((trade==='Direct'||(trade==='All'&&resultScore[0]>resultScore[1])||(['One','Diff'].includes(trade)&&resultScore[0]>resultScore[1]&&need===0))?'':resultScore[0]>resultScore[1]&&['One','Diff'].includes(trade)?`<span class="muted">Choose ${need===1?'one opposing card':`${need} opposing cards`} to receive${need>1?` (${claims.length}/${need} selected)`:''}.</span>`:'<span class="muted">AI confirming its selection…</span>'):'<span class="muted">Revealing and transferring cards one at a time…</span>'}</div>`;tradeIntro=false}
 function oldPositions(){let pos={};board.forEach((b,i)=>{if(b){let el=root.querySelector(`[data-cell="${i}"] .tile`);if(el)pos[cardKey(b.original,b.slot)]={rect:el.getBoundingClientRect()}}});hands.forEach((h,p)=>h.forEach((id,i)=>{if(id!==null){let el=root.querySelector(`[data-hand="${p},${i}"]`);if(el)pos[cardKey(p,i)]={rect:el.getBoundingClientRect()}}}));return pos}
 function arrangeRows(old){if(reduced())return;const cardsEls=root.querySelectorAll('[data-tradecard]');cardsEls.forEach((el,i)=>{let [p,j]=el.dataset.tradecard.split(',').map(Number),o=old[cardKey(p,j)];if(!o)return;let b=el.getBoundingClientRect();if(!b.width||!b.height)return;setTimeout(()=>sfx.swish((i%4)*85),i*58);el.animate([{transform:`translate(${o.rect.left-b.left}px,${o.rect.top-b.top}px) scale(${o.rect.width/b.width},${o.rect.height/b.height})`,opacity:.85,zIndex:80},{transform:'none',opacity:1,zIndex:1}],{duration:1050,delay:i*55,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
-async function finish(){markRankedActive(false);let a=score(0),b=score(1);if(a>b)bgm.play('victory');else bgm.stop();resultScore=[a,b];statsResult=a===b?'DRAW · 5–5':`${a>b?'WIN':'LOSE'} · ${a}–${b}`;message='Match complete';phase='resultwait';busy=true;render();let t=token;await pause(1000);if(t!==token)return;let overlay=document.createElement('div');overlay.className='resultveil';overlay.innerHTML=`<div class="resulttitle ${a<b?'lose':''}">${a===b?'Draw':a>b?'You Win':'You Lose'}<small>${a} — ${b}</small></div>`;document.body.append(overlay);await pause(1650);if(t!==token){overlay.remove();return}let old=oldPositions();overlay.remove();lastXpInfo=awardRankedXp(a===b?'draw':a>b?'win':'lose');if(!practiceProfile){if(gameMode==='ranked'){if(!profile.account)profile.rankedMatches=(profile.rankedMatches||0)+1;if(a>b){profile.rankedStreak=(profile.rankedStreak||0)+1;profile.bestRankedStreak=Math.max(profile.bestRankedStreak||0,profile.rankedStreak);}else{profile.rankedStreak=0;}}else{profile.normalMatches=(profile.normalMatches||0)+1;}if(a>b){if(trade==='All')profile.allRuleWin=true;if(a>=9&&b<=1)profile.cleanSweep=true;}}if(a===b){profile.draws++;if(!practiceProfile&&typeof checkAchievements==='function')checkAchievements(true);claims=[];transfers=[];completed=[];received=[[],[]];receivedNew=new Set();need=0;save();await showRewardScreen(t);return}if(a>b)profile.wins++;else profile.losses++;if(!practiceProfile&&typeof checkAchievements==='function')checkAchievements(true);claims=[];transfers=[];completed=[];received=[[],[]];receivedNew=new Set();need=0;if(gameMode==='normal'||trade==='None'){save();await showRewardScreen(t);return}phase='trade';busy=false;tradeIntro=true;
+async function finish(){markRankedActive(false);let a=score(0),b=score(1);if(a>b)bgm.play('victory');else bgm.stop();resultScore=[a,b];statsResult=a===b?'DRAW · 5–5':`${a>b?'WIN':'LOSE'} · ${a}–${b}`;message='Match complete';phase='resultwait';busy=true;render();let t=token;await pause(1000);if(t!==token)return;let overlay=document.createElement('div');overlay.className='resultveil';overlay.innerHTML=`<div class="resulttitle ${a<b?'lose':''}">${a===b?'Draw':a>b?'You Win':'You Lose'}<small>${a} — ${b}</small></div>`;document.body.append(overlay);await pause(1650);if(t!==token){overlay.remove();return}let old=oldPositions();overlay.remove();const willTrade=gameMode==='ranked'&&trade!=='None'&&a!==b;lastXpInfo=awardRankedXp(a===b?'draw':a>b?'win':'lose',willTrade);if(!practiceProfile){if(gameMode==='ranked'){if(!profile.account)profile.rankedMatches=(profile.rankedMatches||0)+1;if(a>b){profile.rankedStreak=(profile.rankedStreak||0)+1;profile.bestRankedStreak=Math.max(profile.bestRankedStreak||0,profile.rankedStreak);}else{profile.rankedStreak=0;}}else{profile.normalMatches=(profile.normalMatches||0)+1;}if(a>b){if(trade==='All')profile.allRuleWin=true;if(a>=9&&b<=1)profile.cleanSweep=true;}}if(a===b){profile.draws++;if(!practiceProfile&&typeof checkAchievements==='function')checkAchievements(true);claims=[];transfers=[];completed=[];received=[[],[]];receivedNew=new Set();need=0;save();await showRewardScreen(t);return}if(a>b)profile.wins++;else profile.losses++;if(!practiceProfile&&typeof checkAchievements==='function')checkAchievements(true);claims=[];transfers=[];completed=[];received=[[],[]];receivedNew=new Set();need=0;if(gameMode==='normal'||trade==='None'){save();await showRewardScreen(t);return}save(true);phase='trade';busy=false;tradeIntro=true;
 if(trade==='Direct'){transfers=board.filter(x=>x.original!==x.owner&&x.id!==HERO_ID).map(x=>entry(x.original,x.slot)).sort((a,b)=>a.from-b.from);message=transfers.length?'Direct · cards change sides according to final ownership':'No cards change sides'}else{need=trade==='One'?1:trade==='All'?5:Math.min(5,Math.abs(a-b));if(a>b){if(trade==='All'){transfers=ai.map((_,i)=>entry(1,i));message='All · receive the five opposing cards'}else{need=Math.min(need,[...new Set(ai)].reduce((sum,id)=>sum+Math.min(ai.filter(x=>x===id).length,cap(id)-profile.stock[id]),0));message=`Choose ${need} reward card${need===1?'':'s'}`}}else{transfers=deck.map((_,i)=>entry(0,i)).filter(x=>x.id!==HERO_ID).sort((x,y)=>byPower(x.id,y.id)).slice(0,need);const takeCount=transfers.length;message=trade==='All'?`AI is taking ${takeCount} card${takeCount===1?'':'s'}`:`AI selected ${takeCount} card${takeCount===1?'':'s'}`}}
 render();arrangeRows(old);if(trade==='Direct'){busy=true;await pause(reduced()?0:1100);if(t!==token)return;busy=false;askDirectConfirmation();return}if(trade==='All'&&a>b){busy=true;await pause(reduced()?0:1100);if(t!==token)return;busy=false;askAllConfirmation();return}if(['One','Diff'].includes(trade)&&a>b&&need===0){busy=true;await pause(reduced()?0:1100);if(t!==token)return;busy=false;askNoClaimConfirmation();return}if(a<b&&trade!=='Direct'){busy=true;await pause(1450);if(t!==token)return;busy=false;runTransfers()}}
 function flight(el,from,to,ms,scale=1){let dx=to.left-from.left,dy=to.top-from.top;let frames=[{transform:'translate(0,0) scale(1)',offset:0},{transform:`translate(${dx*.52}px,${dy*.52-18}px) scale(${(1+scale)/2*1.035})`,offset:.52},{transform:`translate(${dx}px,${dy}px) scale(${scale})`,offset:1}];if(reduced())ms=1;return el.animate(frames,{duration:ms,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished.catch(()=>{})}
